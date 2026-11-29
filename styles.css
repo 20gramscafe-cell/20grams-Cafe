@@ -388,3 +388,46 @@ footer:not(.developer-footer){background:rgba(8,7,6,.7);border-top:1px solid rgb
 .success-actions{width:100%;min-width:0;flex-wrap:wrap}
 .success-actions .primary-btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:480px){.modal{padding:8px;place-items:center}.success-card{width:100%;max-height:calc(100dvh - 16px);padding:16px 12px;border-radius:18px}.success-card h2{font-size:clamp(24px,7vw,34px)}.order-tracking{grid-template-columns:minmax(0,1fr);gap:7px;padding:10px}.order-tracking div{padding:9px 11px}.order-tracking b{font-size:13px}.success-actions{gap:8px}.success-actions .primary-btn{flex:1 1 120px;font-size:13px;padding:11px 8px}}
+
+
+/* ===== Responsive layout pass: phone, tablet, desktop, and developer credit ===== */
+img,video,svg,canvas{max-width:100%;height:auto}
+main,section,header,footer,aside,.modal-card,.success-card,.orders-card{min-width:0}
+body{width:100%;max-width:100%;overflow-x:clip}
+button,input,textarea,select{max-width:100%;box-sizing:border-box}
+.hero-content,.table-box,.menu-section,.product-grid,.product,.product-body,.cart-content,.bill,.customer-invoice,.order-tracking,.tracked-order,.developer-footer{min-width:0}
+.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.product-body{overflow-wrap:anywhere}
+.product-body h3,.product-body p,.price,.customer-invoice-item,.customer-invoice-item b,.customer-invoice-item small,.tracked-order,.tracked-meta span,.tracked-meta b{min-width:0;overflow-wrap:anywhere}
+.customer-invoice-item{align-items:flex-start}
+.customer-invoice-item strong{max-width:42%;white-space:normal;overflow-wrap:anywhere}
+.order-tracking{grid-template-columns:repeat(2,minmax(0,1fr))}
+.order-tracking div{min-width:0}
+.order-tracking b{overflow-wrap:anywhere;word-break:break-word}
+footer:not(.developer-footer){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+footer:not(.developer-footer) .brand-mark{max-width:100%;font-size:clamp(20px,3vw,29px)}
+footer:not(.developer-footer) p{max-width:100%;overflow-wrap:anywhere}
+body>.developer-footer{width:min(520px,calc(100% - 32px));max-width:100%;margin-inline:auto!important;padding:clamp(14px,3vw,22px)!important}
+body>.developer-footer .developer-contacts{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;width:100%;gap:9px}
+body>.developer-footer .developer-contacts a{flex:1 1 170px;width:auto;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
+@media(max-width:1100px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding-inline:clamp(24px,6vw,70px)}}
+@media(max-width:760px){
+ .topbar{gap:8px;padding-inline:10px}.brand{flex:0 1 auto;min-width:0}.brand-lockup{max-width:100%}.brand-mark{white-space:normal;overflow-wrap:anywhere}.top-actions{min-width:0;gap:6px}.orders-btn{min-width:0;white-space:nowrap}
+ .hero{min-height:clamp(390px,78svh,560px);padding:clamp(36px,8vw,60px) 18px}.hero-content{max-width:100%}.hero h1{font-size:clamp(34px,8.5vw,58px);line-height:1.22}.hero p{max-width:100%;font-size:clamp(13px,3.5vw,16px);overflow-wrap:anywhere}
+ .table-box{width:100%;padding:14px}.table-grid{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+ .menu-section{padding:clamp(32px,7vw,52px) 12px}.section-head{min-width:0;flex-wrap:wrap}.section-head>div{min-width:0;max-width:100%}.section-head .badge{white-space:normal;max-width:100%}
+ .chips{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,12px)}.product-img{height:clamp(100px,31vw,170px)}.product-body{padding:clamp(9px,2.6vw,14px)}.price-row{flex-wrap:wrap;align-items:center}
+ .drawer{width:min(100%,480px);max-width:100vw}.drawer-head{gap:12px}.cart-items{padding:clamp(10px,3vw,18px)}.bill{padding:clamp(10px,3vw,18px)}.bill>div{gap:10px;align-items:flex-start;flex-wrap:wrap}.bill>div>*{min-width:0;overflow-wrap:anywhere}
+ .modal{padding:8px}.modal-card,.success-card,.orders-card{width:100%;max-width:100%;max-height:calc(100svh - 16px);padding:clamp(12px,4vw,20px);border-radius:18px}.modal-card h2,.success-card h2,.orders-card h2{font-size:clamp(22px,6vw,31px);overflow-wrap:anywhere}.modal-product-img{height:clamp(130px,42vw,200px)}.mod-options{grid-template-columns:repeat(2,minmax(0,1fr))}.mod-option{min-width:0;overflow-wrap:anywhere}
+ .order-tracking{grid-template-columns:minmax(0,1fr);gap:7px}.customer-invoice{max-height:40svh;padding:clamp(10px,3vw,15px)}.success-actions{position:static;display:flex;flex-wrap:wrap;gap:8px}.success-actions .primary-btn{flex:1 1 130px}
+ footer:not(.developer-footer){padding:28px 14px;flex-direction:column;text-align:center}footer:not(.developer-footer)>*{max-width:100%}
+ body>.developer-footer{width:calc(100% - 24px);margin:20px auto 14px!important;padding:14px 10px!important;border-radius:16px}body>.developer-footer .developer-contacts{gap:7px}body>.developer-footer .developer-contacts a{flex:1 1 145px;padding:9px 7px;font-size:clamp(10px,3vw,12px)}
+}
+@media(max-width:360px){
+ .topbar{height:auto;min-height:64px;padding:8px 7px}.brand-lockup{padding:5px 6px!important}.brand-mark{font-size:clamp(18px,6vw,22px)!important;letter-spacing:-.8px!important}.brand-lockup small{font-size:8px!important;letter-spacing:1px!important}
+ .orders-btn{padding-inline:7px;font-size:10px}.orders-btn i{min-width:16px;height:16px;font-size:9px}.icon-btn{width:37px;height:37px}
+ .hero{padding-inline:14px;min-height:400px}.hero h1{font-size:clamp(31px,9vw,40px)}.product-grid{grid-template-columns:minmax(0,1fr)}.product-img{height:clamp(150px,55vw,220px)}.product-body h3{font-size:15px}.product-body p{font-size:11px;min-height:0}.price-row{flex-wrap:nowrap}
+ .success-actions .primary-btn{flex-basis:100%}body>.developer-footer .developer-contacts{flex-direction:column}body>.developer-footer .developer-contacts a{flex:1 1 auto;width:100%}
+}
+@media(max-height:520px) and (orientation:landscape){.modal{align-items:start;overflow-y:auto}.modal-card,.success-card,.orders-card{max-height:none;margin:auto}.hero{min-height:360px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
