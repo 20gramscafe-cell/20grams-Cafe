@@ -205,3 +205,10 @@ body{
 /* Center the developer information card within the admin workspace (excluding the fixed sidebar). */
 @media(min-width:851px){body>.developer-footer{left:-127.5px}}
 @media(max-width:850px){body>.developer-footer{left:-36px}}
+
+
+/* Keep the full Arabic ETA placeholder visible in the order controls. */
+.status-row .eta-select{flex:2 1 230px;width:100%;min-width:210px;max-width:100%;padding:0 14px;text-align:right;direction:rtl;font-size:14px;line-height:1.4;white-space:nowrap}
+.status-row .status-select{flex:1 1 150px;min-width:135px;max-width:100%}
+.status-row [data-eta-save]{flex:0 1 auto;min-width:120px;white-space:nowrap}
+@media(max-width:760px){.status-row .eta-select{flex:1 1 100%;min-width:0;width:100%;font-size:14px}.status-row .status-select{flex:1 1 145px}.status-row [data-eta-save]{flex:1 1 145px}}
