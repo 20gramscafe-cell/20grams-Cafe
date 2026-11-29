@@ -212,3 +212,11 @@ body{
 .status-row .status-select{flex:1 1 150px;min-width:135px;max-width:100%}
 .status-row [data-eta-save]{flex:0 1 auto;min-width:120px;white-space:nowrap}
 @media(max-width:760px){.status-row .eta-select{flex:1 1 100%;min-width:0;width:100%;font-size:14px}.status-row .status-select{flex:1 1 145px}.status-row [data-eta-save]{flex:1 1 145px}}
+
+
+/* Balanced ETA input sizing: readable, not oversized. */
+.status-row .eta-select{flex:0 1 185px;width:185px;min-width:155px;max-width:205px;padding:0 11px;text-align:right;direction:rtl;font-size:13px;line-height:1.4;white-space:nowrap}
+.status-row .status-select{flex:0 1 135px;min-width:125px;max-width:165px}
+.status-row [data-eta-save]{flex:0 0 auto;min-width:105px;white-space:nowrap}
+@media(max-width:760px){.status-row .eta-select{flex:1 1 160px;width:auto;min-width:145px;max-width:100%;font-size:13px}.status-row .status-select{flex:1 1 130px;min-width:120px}.status-row [data-eta-save]{flex:0 1 auto;min-width:100px}}
+@media(max-width:420px){.status-row .eta-select{flex:1 1 100%;width:100%;min-width:0;max-width:100%}.status-row .status-select{flex:1 1 115px}.status-row [data-eta-save]{flex:1 1 115px}}
