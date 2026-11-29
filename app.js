@@ -50,8 +50,8 @@ function notifyCustomerReady(order){const number=order.order_number||"—";toast
 async function monitorCustomerOrders(initial=false){if(!state.trackingTokens.length){renderTrackingBadge(0);updateCountdownDisplays();return}const rows=await Promise.all(state.trackingTokens.map(async entry=>({entry,order:await fetchTrackedOrder(entry)})));const valid=rows.filter(item=>item.order);renderTrackingBadge(valid.length);for(const item of valid){const o=item.order;const key=String(o.id||item.entry.token);const previous=state.knownStatuses[key];if(previous===undefined){state.knownStatuses[key]=o.status;continue}if(previous!=="ready"&&o.status==="ready")notifyCustomerReady(o);state.knownStatuses[key]=o.status}updateCountdownDisplays()}
 function startCustomerOrderMonitor(){if(state.notificationTimer)clearInterval(state.notificationTimer);monitorCustomerOrders(true);state.notificationTimer=setInterval(()=>monitorCustomerOrders(false),1000)}
 
-function loadTrackingTokens(){try{const x=JSON.parse(localStorage.getItem("20gramscafe_customer_order_tokens_v1")||"[]");state.trackingTokens=Array.isArray(x)?x.slice(0,20):[]}catch(e){state.trackingTokens=[]}}
-function saveTrackingToken(token,orderNumber){if(!token)return;state.trackingTokens=[{token:token,order_number:orderNumber||null},...state.trackingTokens.filter(function(x){return x.token!==token})].slice(0,20);try{localStorage.setItem("20gramscafe_customer_order_tokens_v1",JSON.stringify(state.trackingTokens))}catch(e){}renderTrackingBadge()}
+function loadTrackingTokens(){state.trackingTokens=[];try{sessionStorage.removeItem("20gramscafe_customer_order_tokens_v1");localStorage.removeItem("20gramscafe_customer_order_tokens_v1")}catch(e){}}
+function saveTrackingToken(token,orderNumber){if(!token)return;state.trackingTokens=[{token:token,order_number:orderNumber||null},...state.trackingTokens.filter(function(x){return x.token!==token})].slice(0,20);renderTrackingBadge()}
 function countdownText(value,status=""){
  if(status==="ready")return "طلبك جاهز للاستلام";
  if(status==="completed")return "تم استلام الطلب";
