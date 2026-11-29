@@ -200,3 +200,8 @@ body{
 @media(prefers-reduced-motion:reduce){
   .sidebar nav button,.btn-small,.primary-btn,.order-card{transition:none}
 }
+
+
+/* Center the developer information card within the admin workspace (excluding the fixed sidebar). */
+@media(min-width:851px){body>.developer-footer{left:-127.5px}}
+@media(max-width:850px){body>.developer-footer{left:-36px}}
