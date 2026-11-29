@@ -378,3 +378,13 @@ footer:not(.developer-footer){background:rgba(8,7,6,.7);border-top:1px solid rgb
  .product-img{height:112px}
  .product .add{width:35px;height:35px;flex-basis:35px}
 }
+
+/* Fix customer order-time/countdown panel visibility on narrow screens */
+.success-card{width:min(620px,100%);max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,28px)}
+#orderTracking{width:100%;min-width:0;box-sizing:border-box}
+.order-tracking div{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.order-tracking b{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+#customerEta{font-variant-numeric:tabular-nums;direction:rtl}
+.success-actions{width:100%;min-width:0;flex-wrap:wrap}
+.success-actions .primary-btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){.modal{padding:8px;place-items:center}.success-card{width:100%;max-height:calc(100dvh - 16px);padding:16px 12px;border-radius:18px}.success-card h2{font-size:clamp(24px,7vw,34px)}.order-tracking{grid-template-columns:minmax(0,1fr);gap:7px;padding:10px}.order-tracking div{padding:9px 11px}.order-tracking b{font-size:13px}.success-actions{gap:8px}.success-actions .primary-btn{flex:1 1 120px;font-size:13px;padding:11px 8px}}
