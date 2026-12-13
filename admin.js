@@ -269,11 +269,17 @@ async function reportsView(){
  const result=await db.from("orders").select("id,order_number,status,total,created_at,customer_name").order("created_at",{ascending:true}).limit(5000);
  if(result.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل بيانات التقارير: '+(result.error.message||"")+'</div>';return}
  const all=result.data||[];
- const customerResult=await db.from("orders").select("customer_name,customer_phone").not("customer_phone","is",null).order("created_at",{ascending:false}).limit(10000);
- if(customerResult.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تقرير العملاء: '+customerResult.error.message+'</div>';return}
+ const customerOrders=[];
+ let customerOffset=0,customerResult;
+ do{
+  customerResult=await db.from("orders").select("customer_name,customer_phone").not("customer_phone","is",null).order("created_at",{ascending:false}).range(customerOffset,customerOffset+999);
+  if(customerResult.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تقرير العملاء: '+customerResult.error.message+'</div>';return}
+  customerOrders.push(...(customerResult.data||[]));
+  customerOffset+=1000;
+ }while((customerResult.data||[]).length===1000);
  const normalizePhone=value=>{let digits=String(value||"").replace(/\D/g,"");if(digits.startsWith("0020"))digits="0"+digits.slice(4);else if(digits.startsWith("20")&&digits.length===12)digits="0"+digits.slice(2);return digits};
  const customerMap=new Map();
- (customerResult.data||[]).forEach(order=>{const phone=normalizePhone(order.customer_phone);if(!phone)return;if(!customerMap.has(phone))customerMap.set(phone,{name:order.customer_name||"—",phone:order.customer_phone||phone,count:0});const c=customerMap.get(phone);c.count++;if((!c.name||c.name==="—")&&order.customer_name)c.name=order.customer_name});
+ customerOrders.forEach(order=>{const phone=normalizePhone(order.customer_phone);if(!phone)return;if(!customerMap.has(phone))customerMap.set(phone,{name:order.customer_name||"—",phone:order.customer_phone||phone,count:0});const c=customerMap.get(phone);c.count++;if((!c.name||c.name==="—")&&order.customer_name)c.name=order.customer_name});
  const customerRows=Array.from(customerMap.values()).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"ar"));
  const rows=all.filter(o=>{const d=dateKey(o.created_at);return d>=savedFrom&&d<=savedTo});
  const completed=rows.filter(o=>o.status==="completed");
