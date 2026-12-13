@@ -260,7 +260,8 @@ async function orders(){
 async function reportsView(){
  const now=new Date();
  const cairoParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
- const savedFrom=localStorage.getItem("20grams_reports_from")||cairoParts;
+ const defaultFrom=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()-29*86400000));
+ const savedFrom=localStorage.getItem("20grams_reports_from")||defaultFrom;
  const savedTo=localStorage.getItem("20grams_reports_to")||cairoParts;
  const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
  $("#view").innerHTML='<div class="report-toolbar"><div><label>من <input type="date" id="reportFrom" value="'+savedFrom+'"></label><label>إلى <input type="date" id="reportTo" value="'+savedTo+'"></label><button class="primary-btn" id="runReports">تحديث التقارير</button></div><button class="secondary-btn" id="exportReports">تصدير CSV</button></div><div id="reportsContent"><div class="notice">جارٍ تحميل بيانات التقارير…</div></div>';
@@ -293,7 +294,7 @@ async function reportsView(){
  $("#reportsContent").innerHTML='<div class="stats report-stats"><div class="stat"><small>إجمالي المبيعات المكتملة</small><b>'+money(revenue)+'</b></div><div class="stat"><small>الطلبات المكتملة</small><b>'+completed.length+'</b></div><div class="stat"><small>متوسط قيمة الطلب المكتمل</small><b>'+money(avg)+'</b></div><div class="stat"><small>كل الطلبات خلال الفترة</small><b>'+rows.length+'</b></div></div><div class="report-grid"><section class="form-card report-card"><h3>📈 المبيعات اليومية</h3><p>يُحتسب الإيراد من الطلبات المكتملة فقط.</p><div class="report-bars">'+revenueBars+'</div></section><section class="form-card report-card"><h3>حالات الطلبات</h3><div class="report-status-list">'+statusBars+'</div></section></div><section class="form-card report-card"><h3>🏆 أكثر المنتجات مبيعًا</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>قيمة المبيعات</th></tr></thead><tbody>'+productRows+'</tbody></table></div></section><div class="notice report-footnote">التقارير تعتمد على الطلبات المسجلة في قاعدة البيانات خلال الفترة المختارة. المبيعات تشمل الطلبات التي حالتها «مكتمل» فقط، ولا تشمل الملغاة أو غير المكتملة.</div>';
  $("#exportReports").onclick=()=>{
   const csv=[["التاريخ","رقم الطلب","العميل","الحالة","الإجمالي"],...rows.map(o=>[dateKey(o.created_at),o.order_number||"",o.customer_name||"",label(o.status),Number(o.total||0)])];
-  const content="\\uFEFF"+csv.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+  const content="\uFEFF"+csv.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
   const blob=new Blob([content],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="20grams-reports-"+savedFrom+"-to-"+savedTo+".csv";a.click();URL.revokeObjectURL(url);
  };
 }
