@@ -208,10 +208,11 @@ async function enter(){
   $("#loginView").classList.add("hidden");$("#appView").classList.remove("hidden");renderView();startOrderMonitor();
 }
 async function renderView(){
-  const t={orders:"الطلبات",products:"المنتجات",categories:"الأقسام",settings:"الإعدادات"};
+  const t={orders:"الطلبات",reports:"التقارير",products:"المنتجات",categories:"الأقسام",settings:"الإعدادات"};
   $("#viewTitle").textContent=t[currentView]||"الإدارة";
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
   if(currentView==="orders")return orders();
+  if(currentView==="reports")return reportsView();
   if(currentView==="products")return products();
   if(currentView==="categories")return categories();
   return settingsView();
@@ -255,6 +256,48 @@ async function orders(){
  document.querySelector("#clearOrderHistory").onclick=async()=>{if(!confirm("سيتم حذف سجل الطلبات بالكامل. هل أنت متأكد؟"))return;const entered=prompt("اكتب كلمة مرور تعديل النظام للمتابعة:");if(entered===null)return;const hash=await passwordHash(entered);if(hash!==(settings?.admin_delete_password_hash||"8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"))return toast("كلمة المرور غير صحيحة");const d=await db.from("orders").delete().neq("id","00000000-0000-0000-0000-000000000000");if(d.error)return toast("تعذر مسح سجل الطلبات: "+d.error.message);toast("تم مسح سجل الطلبات فقط");orders()};document.querySelectorAll("[data-status]").forEach(s=>s.onchange=async()=>{const rr=await db.from("orders").update({status:s.value,updated_at:new Date().toISOString()}).eq("id",s.dataset.status);if(rr.error){toast("تعذر تحديث الحالة: "+rr.error.message);orders()}else{toast("تم تحديث حالة الطلب");orders()}});
  document.querySelectorAll("[data-eta-minutes]").forEach(input=>{const order=rows.find(x=>x.id===input.dataset.etaMinutes);if(order?.estimated_ready_at){const remaining=Math.ceil((new Date(order.estimated_ready_at)-Date.now())/60000);input.value=remaining>0?String(remaining):""}});document.querySelectorAll("[data-eta-save]").forEach(button=>button.onclick=async()=>{const input=document.querySelector('[data-eta-minutes="'+button.dataset.etaSave+'"]');const raw=String(input?.value||"").trim();let iso=null;if(raw!==""){const minutes=Number(raw);if(!Number.isInteger(minutes)||minutes<1||minutes>1440){toast("اكتب عدد دقائق صحيح من 1 إلى 1440");return}iso=new Date(Date.now()+minutes*60000).toISOString()}button.disabled=true;const rr=await db.from("orders").update({estimated_ready_at:iso,updated_at:new Date().toISOString()}).eq("id",button.dataset.etaSave);button.disabled=false;if(rr.error)toast("تعذر حفظ الوقت: "+rr.error.message);else{toast(iso?"تم ضبط العداد التنازلي للطلب":"تم إلغاء الوقت التقديري");orders()}});
 }
+
+async function reportsView(){
+ const now=new Date();
+ const cairoParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+ const savedFrom=localStorage.getItem("20grams_reports_from")||cairoParts;
+ const savedTo=localStorage.getItem("20grams_reports_to")||cairoParts;
+ const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
+ $("#view").innerHTML='<div class="report-toolbar"><div><label>من <input type="date" id="reportFrom" value="'+savedFrom+'"></label><label>إلى <input type="date" id="reportTo" value="'+savedTo+'"></label><button class="primary-btn" id="runReports">تحديث التقارير</button></div><button class="secondary-btn" id="exportReports">تصدير CSV</button></div><div id="reportsContent"><div class="notice">جارٍ تحميل بيانات التقارير…</div></div>';
+ $("#runReports").onclick=()=>{const a=$("#reportFrom").value,b=$("#reportTo").value;if(!a||!b||a>b)return toast("راجع تاريخ البداية والنهاية");localStorage.setItem("20grams_reports_from",a);localStorage.setItem("20grams_reports_to",b);reportsView()};
+ const result=await db.from("orders").select("id,order_number,status,total,created_at,customer_name").order("created_at",{ascending:true}).limit(5000);
+ if(result.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل بيانات التقارير: '+(result.error.message||"")+'</div>';return}
+ const all=result.data||[];
+ const rows=all.filter(o=>{const d=dateKey(o.created_at);return d>=savedFrom&&d<=savedTo});
+ const completed=rows.filter(o=>o.status==="completed");
+ const revenue=completed.reduce((sum,o)=>sum+Number(o.total||0),0);
+ const avg=completed.length?revenue/completed.length:0;
+ const daily=new Map();
+ rows.forEach(o=>{const key=dateKey(o.created_at);if(!daily.has(key))daily.set(key,{orders:0,revenue:0});const v=daily.get(key);v.orders++;if(o.status==="completed")v.revenue+=Number(o.total||0)});
+ const days=Array.from(daily.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
+ const statuses=[["جديد","new"],["تم التأكيد","confirmed"],["قيد التحضير","preparing"],["جاهز","ready"],["تم التقديم","served"],["مكتمل","completed"],["ملغي","cancelled"]].map(([name,key])=>({name,count:rows.filter(o=>o.status===key).length}));
+ const ids=rows.map(o=>o.id).filter(Boolean);
+ let topProducts=[];
+ if(ids.length){
+  const itemResult=await db.from("order_items").select("order_id,product_name,quantity,line_total").in("order_id",ids);
+  if(itemResult.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تفاصيل المنتجات للتقرير: '+itemResult.error.message+'</div>';return}
+  const completedIds=new Set(completed.map(o=>String(o.id))),totals=new Map();
+  (itemResult.data||[]).forEach(item=>{if(!completedIds.has(String(item.order_id)))return;const name=item.product_name||"منتج";if(!totals.has(name))totals.set(name,{name,quantity:0,revenue:0});const p=totals.get(name);p.quantity+=Number(item.quantity||0);p.revenue+=Number(item.line_total||0)});
+  topProducts=Array.from(totals.values()).sort((a,b)=>b.quantity-a.quantity).slice(0,5);
+ }
+ const maxRevenue=Math.max(1,...days.map(x=>x[1].revenue));
+ const revenueBars=days.length?days.map(([day,v])=>'<div class="report-bar-col"><b>'+money(v.revenue)+'</b><div class="report-bar-track"><i style="height:'+Math.max(3,v.revenue/maxRevenue*100)+'%"></i></div><small>'+day.slice(5)+'</small></div>').join(""):'<div class="empty">لا توجد بيانات في الفترة المحددة.</div>';
+ const maxStatus=Math.max(1,...statuses.map(x=>x.count));
+ const statusBars=statuses.map(x=>'<div class="report-status-row"><span>'+x.name+'</span><div><i style="width:'+(x.count/maxStatus*100)+'%"></i></div><b>'+x.count+'</b></div>').join("");
+ const productRows=topProducts.length?topProducts.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+String(p.name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</td><td>'+p.quantity+'</td><td>'+money(p.revenue)+'</td></tr>').join(""):'<tr><td colspan="4">لا توجد مبيعات مكتملة للمنتجات في هذه الفترة.</td></tr>';
+ $("#reportsContent").innerHTML='<div class="stats report-stats"><div class="stat"><small>إجمالي المبيعات المكتملة</small><b>'+money(revenue)+'</b></div><div class="stat"><small>الطلبات المكتملة</small><b>'+completed.length+'</b></div><div class="stat"><small>متوسط قيمة الطلب المكتمل</small><b>'+money(avg)+'</b></div><div class="stat"><small>كل الطلبات خلال الفترة</small><b>'+rows.length+'</b></div></div><div class="report-grid"><section class="form-card report-card"><h3>📈 المبيعات اليومية</h3><p>يُحتسب الإيراد من الطلبات المكتملة فقط.</p><div class="report-bars">'+revenueBars+'</div></section><section class="form-card report-card"><h3>حالات الطلبات</h3><div class="report-status-list">'+statusBars+'</div></section></div><section class="form-card report-card"><h3>🏆 أكثر المنتجات مبيعًا</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>قيمة المبيعات</th></tr></thead><tbody>'+productRows+'</tbody></table></div></section><div class="notice report-footnote">التقارير تعتمد على الطلبات المسجلة في قاعدة البيانات خلال الفترة المختارة. المبيعات تشمل الطلبات التي حالتها «مكتمل» فقط، ولا تشمل الملغاة أو غير المكتملة.</div>';
+ $("#exportReports").onclick=()=>{
+  const csv=[["التاريخ","رقم الطلب","العميل","الحالة","الإجمالي"],...rows.map(o=>[dateKey(o.created_at),o.order_number||"",o.customer_name||"",label(o.status),Number(o.total||0)])];
+  const content="\\uFEFF"+csv.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+  const blob=new Blob([content],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="20grams-reports-"+savedFrom+"-to-"+savedTo+".csv";a.click();URL.revokeObjectURL(url);
+ };
+}
+
 async function products(){
  const r=await Promise.all([db.from("products").select("*,categories(name)").order("sort_order"),db.from("categories").select("id,name").eq("active",true).order("sort_order")]),rows=r[0].data||[],cats=r[1].data||[];
  let html='<div class="toolbar"><button class="primary-btn" id="newProduct">+ إضافة منتج</button><input id="productSearch" placeholder="بحث…"></div><div class="table-wrap"><table class="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>وحدة السعر</th><th>الحالة</th><th>الملاحظات</th><th>إجراءات</th></tr></thead><tbody>';
