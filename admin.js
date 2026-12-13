@@ -138,6 +138,10 @@ class AdminQuery{
   ilike(column,value){this.body.filters.push({op:"ilike",column,value});return this}
   is(column,value){this.body.filters.push({op:"is",column,value});return this}
   in(column,value){this.body.filters.push({op:"in",column,value});return this}
+  gt(column,value){this.body.filters.push({op:"gt",column,value});return this}
+  gte(column,value){this.body.filters.push({op:"gte",column,value});return this}
+  lt(column,value){this.body.filters.push({op:"lt",column,value});return this}
+  lte(column,value){this.body.filters.push({op:"lte",column,value});return this}
   order(column,opts={}){this.body.orders.push({column,ascending:opts.ascending!==false});return this}
   limit(n){this.body.limit=n;return this}
   maybeSingle(){this.body.maybeSingle=true;return this}
