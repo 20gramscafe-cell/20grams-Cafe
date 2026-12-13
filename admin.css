@@ -245,3 +245,59 @@ body{
 .report-footnote{margin-top:12px}
 @media(max-width:900px){.report-grid{grid-template-columns:1fr}.report-toolbar{align-items:stretch}.report-toolbar>div{width:100%}.report-toolbar label{flex:1;min-width:120px}.report-toolbar .primary-btn{align-self:end}}
 @media(max-width:520px){.report-toolbar>div{display:grid;grid-template-columns:1fr 1fr}.report-toolbar>div .primary-btn{grid-column:1/-1}.report-toolbar>.secondary-btn{width:100%}.report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.report-bars{min-height:190px}.report-bar-track{height:120px}}
+
+
+/* Sales chart readability: straight labels, clear zero baseline, and smooth mobile scrolling. */
+.report-bars{
+  align-items:flex-end;
+  gap:12px;
+  min-height:230px;
+  padding:16px 8px 8px;
+  border-bottom:1px solid rgba(216,173,92,.22);
+  scrollbar-width:thin;
+  scrollbar-color:rgba(216,173,92,.45) transparent;
+}
+.report-bar-col{
+  flex:0 0 58px;
+  min-width:58px;
+  gap:8px;
+}
+.report-bar-col>b{
+  display:block;
+  width:100%;
+  height:28px;
+  transform:none;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:center;
+  line-height:1.25;
+  font-size:10px;
+  color:#e7d6b7;
+  font-variant-numeric:tabular-nums;
+}
+.report-bar-track{
+  height:145px;
+  min-height:145px;
+  width:100%;
+  align-items:flex-end;
+  border:1px solid rgba(255,255,255,.035);
+  background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,.22));
+}
+.report-bar-track i{
+  min-height:0;
+  transition:height .25s ease;
+}
+.report-bar-col small{
+  min-height:18px;
+  font-size:10px;
+  line-height:1.3;
+  text-align:center;
+  direction:ltr;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:520px){
+  .report-bars{min-height:210px;gap:9px;padding-inline:4px}
+  .report-bar-col{flex-basis:52px;min-width:52px}
+  .report-bar-track{height:125px;min-height:125px}
+  .report-bar-col>b{font-size:9px;height:26px}
+}
