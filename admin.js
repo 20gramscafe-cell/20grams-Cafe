@@ -266,21 +266,24 @@ async function reportsView(){
  const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
  $("#view").innerHTML='<div class="report-toolbar"><div><label>من <input type="date" id="reportFrom" value="'+savedFrom+'"></label><label>إلى <input type="date" id="reportTo" value="'+savedTo+'"></label><button class="primary-btn" id="runReports">تحديث التقارير</button></div><button class="secondary-btn" id="exportReports">تصدير CSV</button></div><div id="reportsContent"><div class="notice">جارٍ تحميل بيانات التقارير…</div></div>';
  $("#runReports").onclick=()=>{const a=$("#reportFrom").value,b=$("#reportTo").value;if(!a||!b||a>b)return toast("راجع تاريخ البداية والنهاية");localStorage.setItem("20grams_reports_from",a);localStorage.setItem("20grams_reports_to",b);reportsView()};
- const result=await db.from("orders").select("id,order_number,status,total,created_at,customer_name").order("created_at",{ascending:true}).limit(5000);
+ const cairoMidnightIso=day=>{
+  const [year,month,date]=day.split("-").map(Number);
+  const utc=Date.UTC(year,month-1,date);
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(utc));
+  const part=type=>Number(parts.find(x=>x.type===type).value);
+  const represented=Date.UTC(part("year"),part("month")-1,part("day"),part("hour"),part("minute"),part("second"));
+  return new Date(utc-(represented-utc)).toISOString();
+ };
+ const nextReportDay=new Date(savedTo+"T00:00:00Z");nextReportDay.setUTCDate(nextReportDay.getUTCDate()+1);
+ const reportEndDay=nextReportDay.toISOString().slice(0,10);
+ const [result,customerResult]=await Promise.all([
+  db.from("orders").select("id,order_number,status,total,created_at,customer_name").gte("created_at",cairoMidnightIso(savedFrom)).lt("created_at",cairoMidnightIso(reportEndDay)).order("created_at",{ascending:true}).limit(5000),
+  db.rpc("get_customer_order_frequency")
+ ]);
  if(result.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل بيانات التقارير: '+(result.error.message||"")+'</div>';return}
+ if(customerResult.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تقرير العملاء: '+customerResult.error.message+'</div>';return}
  const all=result.data||[];
- const customerOrders=[];
- let customerOffset=0,customerResult;
- do{
-  customerResult=await db.from("orders").select("customer_name,customer_phone").not("customer_phone","is",null).order("created_at",{ascending:false}).range(customerOffset,customerOffset+999);
-  if(customerResult.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تقرير العملاء: '+customerResult.error.message+'</div>';return}
-  customerOrders.push(...(customerResult.data||[]));
-  customerOffset+=1000;
- }while((customerResult.data||[]).length===1000);
- const normalizePhone=value=>{let digits=String(value||"").replace(/\D/g,"");if(digits.startsWith("0020"))digits="0"+digits.slice(4);else if(digits.startsWith("20")&&digits.length===12)digits="0"+digits.slice(2);return digits};
- const customerMap=new Map();
- customerOrders.forEach(order=>{const phone=normalizePhone(order.customer_phone);if(!phone)return;if(!customerMap.has(phone))customerMap.set(phone,{name:order.customer_name||"—",phone:order.customer_phone||phone,count:0});const c=customerMap.get(phone);c.count++;if((!c.name||c.name==="—")&&order.customer_name)c.name=order.customer_name});
- const customerRows=Array.from(customerMap.values()).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"ar"));
+ const customerRows=(customerResult.data||[]).map(c=>({name:c.customer_name||"—",phone:c.customer_phone,count:Number(c.order_count||0)}));
  const rows=all.filter(o=>{const d=dateKey(o.created_at);return d>=savedFrom&&d<=savedTo});
  const completed=rows.filter(o=>o.status==="completed");
  const revenue=completed.reduce((sum,o)=>sum+Number(o.total||0),0);
