@@ -146,6 +146,7 @@ class AdminQuery{
 }
 const db={
   from(table){return new AdminQuery(table)},
+  rpc(name,args={}){return gateway({op:"rpc",name,args})},
   channel(){return{on(){return this},subscribe(){return this},unsubscribe(){return Promise.resolve()}}},
   functions:{invoke:async(name,opts)=>({data:null,error:{message:"هذه العملية غير متاحة في نظام الإدارة الجديد"}})}
 };
