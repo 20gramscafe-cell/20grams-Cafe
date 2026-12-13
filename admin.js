@@ -271,7 +271,7 @@ async function reportsView(){
  const all=result.data||[];
  const customerResult=await db.from("orders").select("customer_name,customer_phone").not("customer_phone","is",null).order("created_at",{ascending:false}).limit(10000);
  if(customerResult.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تقرير العملاء: '+customerResult.error.message+'</div>';return}
- const normalizePhone=value=>{let digits=String(value||"").replace(/\\D/g,"");if(digits.startsWith("0020"))digits="0"+digits.slice(4);else if(digits.startsWith("20")&&digits.length===12)digits="0"+digits.slice(2);return digits};
+ const normalizePhone=value=>{let digits=String(value||"").replace(/\D/g,"");if(digits.startsWith("0020"))digits="0"+digits.slice(4);else if(digits.startsWith("20")&&digits.length===12)digits="0"+digits.slice(2);return digits};
  const customerMap=new Map();
  (customerResult.data||[]).forEach(order=>{const phone=normalizePhone(order.customer_phone);if(!phone)return;if(!customerMap.has(phone))customerMap.set(phone,{name:order.customer_name||"—",phone:order.customer_phone||phone,count:0});const c=customerMap.get(phone);c.count++;if((!c.name||c.name==="—")&&order.customer_name)c.name=order.customer_name});
  const customerRows=Array.from(customerMap.values()).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"ar"));
