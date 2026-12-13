@@ -286,8 +286,22 @@ async function reportsView(){
   (itemResult.data||[]).forEach(item=>{if(!completedIds.has(String(item.order_id)))return;const name=item.product_name||"منتج";if(!totals.has(name))totals.set(name,{name,quantity:0,revenue:0});const p=totals.get(name);p.quantity+=Number(item.quantity||0);p.revenue+=Number(item.line_total||0)});
   topProducts=Array.from(totals.values()).sort((a,b)=>b.quantity-a.quantity).slice(0,5);
  }
- const maxRevenue=Math.max(1,...days.map(x=>x[1].revenue));
- const revenueBars=days.length?days.map(([day,v])=>'<div class="report-bar-col"><b>'+money(v.revenue)+'</b><div class="report-bar-track"><i style="height:'+Math.max(3,v.revenue/maxRevenue*100)+'%"></i></div><small>'+day.slice(5)+'</small></div>').join(""):'<div class="empty">لا توجد بيانات في الفترة المحددة.</div>';
+ // Build a continuous Cairo-calendar series so days with zero sales remain visible.
+ const chartDays=[];
+ const startDay=new Date(savedFrom+"T00:00:00Z");
+ const endDay=new Date(savedTo+"T00:00:00Z");
+ for(let cursor=new Date(startDay);cursor<=endDay;cursor.setUTCDate(cursor.getUTCDate()+1)){
+  const key=cursor.toISOString().slice(0,10);
+  const value=daily.get(key)||{orders:0,revenue:0};
+  chartDays.push({day:key,revenue:value.revenue,orders:value.orders});
+ }
+ const maxRevenue=Math.max(1,...chartDays.map(x=>x.revenue));
+ const revenueBars=chartDays.length?chartDays.map((v,index)=>{
+  const height=v.revenue>0?Math.max(4,v.revenue/maxRevenue*100):0;
+  const showLabel=chartDays.length<=16||index===0||index===chartDays.length-1||index%Math.ceil(chartDays.length/10)===0;
+  const dayLabel=chartDays.length>60?v.day.slice(0,7):v.day.slice(5);
+  return '<div class="report-bar-col" title="'+v.day+' • المبيعات: '+money(v.revenue)+' • الطلبات: '+v.orders+'"><b>'+money(v.revenue)+'</b><div class="report-bar-track"><i style="height:'+height+'%"></i></div><small>'+ (showLabel?dayLabel:'') +'</small></div>';
+ }).join(""):'<div class="empty">لا توجد بيانات في الفترة المحددة.</div>';
  const maxStatus=Math.max(1,...statuses.map(x=>x.count));
  const statusBars=statuses.map(x=>'<div class="report-status-row"><span>'+x.name+'</span><div><i style="width:'+(x.count/maxStatus*100)+'%"></i></div><b>'+x.count+'</b></div>').join("");
  const productRows=topProducts.length?topProducts.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+String(p.name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</td><td>'+p.quantity+'</td><td>'+money(p.revenue)+'</td></tr>').join(""):'<tr><td colspan="4">لا توجد مبيعات مكتملة للمنتجات في هذه الفترة.</td></tr>';
