@@ -301,3 +301,10 @@ body{
   .report-bar-track{height:125px;min-height:125px}
   .report-bar-col>b{font-size:9px;height:26px}
 }
+
+/* True line chart for daily sales */
+.report-line-wrap{width:100%;overflow-x:auto;overflow-y:hidden;padding:10px 0 4px;scrollbar-width:thin;scrollbar-color:rgba(66,199,217,.45) transparent}
+.report-line-chart{display:block;width:100%;min-width:640px;height:auto;max-height:320px;overflow:visible}
+.report-line-chart polyline{filter:drop-shadow(0 2px 5px rgba(66,199,217,.25))}
+.report-line-chart circle{cursor:crosshair;stroke:#101820;stroke-width:2}
+@media(max-width:520px){.report-line-wrap{margin-inline:-4px}.report-line-chart{min-width:620px}}
