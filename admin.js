@@ -75,7 +75,7 @@ async function checkForNewOrders(initial=false){
  if(orderMonitorBusy)return;
  orderMonitorBusy=true;
  try{
-  const r=await db.from("orders").select("id,order_number,created_at,status").order("created_at",{ascending:false}).limit(100);
+  const r=await db.from("orders").select("id,order_number,created_at,status").order("created_at",{ascending:false}).limit(1000);
   if(r.error||!Array.isArray(r.data)){
    console.warn("Order counter refresh failed",r.error?.message||"Invalid response");
    return;
