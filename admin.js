@@ -75,7 +75,7 @@ async function checkForNewOrders(initial=false){
  if(orderMonitorBusy)return;
  orderMonitorBusy=true;
  try{
-  const r=await db.from("orders").select("id,order_number,created_at,status").order("created_at",{ascending:false}).limit(1000);
+  const r=await db.from("orders").select("id,order_number,created_at,status").order("created_at",{ascending:false}).limit(100);
   if(r.error||!Array.isArray(r.data)){
    console.warn("Order counter refresh failed",r.error?.message||"Invalid response");
    return;
@@ -86,7 +86,7 @@ async function checkForNewOrders(initial=false){
   if(knownOrderIds===null||initial){knownOrderIds=current;return}
   const fresh=r.data.filter(o=>!knownOrderIds.has(String(o.id))).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
   knownOrderIds=current;
-  if(fresh.length){fresh.forEach(announceNewOrder);if(currentView==="orders")await orders()}
+  if(fresh.length){fresh.forEach(announceNewOrder);invalidateAdminView("orders");if(currentView==="orders")await orders()}
  }catch(error){
   console.warn("Order monitor error",error);
  }finally{
@@ -98,7 +98,7 @@ function startOrderMonitor(){
  if(orderMonitorTimer)clearInterval(orderMonitorTimer);
  orderMonitorBusy=false;
  checkForNewOrders(true);
- orderMonitorTimer=setInterval(()=>checkForNewOrders(false),1000);
+ orderMonitorTimer=setInterval(()=>checkForNewOrders(false),3000);
 }
 
 
@@ -212,17 +212,27 @@ async function enter(){
   $("#roleName").textContent="OWNER";
   $("#loginView").classList.add("hidden");$("#appView").classList.remove("hidden");renderView();startOrderMonitor();
 }
-async function renderView(){
-  const t={orders:"الطلبات",reports:"التقارير",products:"المنتجات",categories:"الأقسام",settings:"الإعدادات"};
-  $("#viewTitle").textContent=t[currentView]||"الإدارة";
-  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===currentView));
-  if(currentView==="orders")return orders();
-  if(currentView==="reports")return reportsView();
-  if(currentView==="products")return products();
-  if(currentView==="categories")return categories();
-  return settingsView();
+const adminViewCache=new Map();
+const ADMIN_VIEW_CACHE_MS=20000;
+let adminViewRequest=0;
+async function renderView(force=false){
+ const requestId=++adminViewRequest,target=currentView,t={orders:"الطلبات",reports:"التقارير",products:"المنتجات",categories:"الأقسام",settings:"الإعدادات"};
+ $("#viewTitle").textContent=t[target]||"الإدارة";
+ document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===target));
+ const view=$("#view"),cached=adminViewCache.get(target);
+ if(!force&&cached&&Date.now()-cached.time<ADMIN_VIEW_CACHE_MS){view.replaceChildren(cached.node);return;}
+ adminViewCache.delete(target);
+ view.innerHTML='<div class="notice section-loading">جارٍ تحميل القسم…</div>';
+ try{
+  if(target==="orders")await orders();else if(target==="reports")await reportsView();else if(target==="products")await products();else if(target==="categories")await categories();else await settingsView();
+  if(requestId!==adminViewRequest||target!==currentView)return;
+  const node=document.createElement("div");node.className="admin-cached-view";while(view.firstChild)node.appendChild(view.firstChild);view.appendChild(node);adminViewCache.set(target,{node,time:Date.now()});
+ }catch(error){if(requestId===adminViewRequest)view.innerHTML='<div class="notice">تعذر تحميل القسم: '+(error.message||"خطأ غير معروف")+'</div>';}
 }
+function invalidateAdminView(name){adminViewCache.delete(name)}
+function invalidateAllAdminViews(){adminViewCache.clear()}
 async function orders(){
+ invalidateAdminView("orders");
  const r=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(1000);
  if(r.error)return $("#view").innerHTML='<div class="notice">تعذر تحميل الطلبات: '+(r.error.message||"")+"</div>";
  const rows=r.data||[],orderIds=rows.map(o=>o.id).filter(Boolean);let items=[],mods=[];
@@ -263,6 +273,7 @@ async function orders(){
 }
 
 async function reportsView(){
+ invalidateAdminView("reports");
  const now=new Date();
  const cairoParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
  const defaultFrom=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()-29*86400000));
@@ -339,6 +350,7 @@ async function reportsView(){
 }
 
 async function products(){
+ invalidateAdminView("products");
  const r=await Promise.all([db.from("products").select("*,categories(name)").order("sort_order"),db.from("categories").select("id,name").eq("active",true).order("sort_order")]),rows=r[0].data||[],cats=r[1].data||[];
  let html='<div class="toolbar"><button class="primary-btn" id="newProduct">+ إضافة منتج</button><input id="productSearch" placeholder="بحث…"></div><div class="table-wrap"><table class="data-table"><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>وحدة السعر</th><th>الحالة</th><th>الملاحظات</th><th>إجراءات</th></tr></thead><tbody>';
  html+=rows.map(x=>'<tr><td>'+x.name+'</td><td>'+(x.categories?x.categories.name:"—")+'</td><td class="price">'+(x.discount_price!=null?'<del class="old-product-price">'+money(x.price)+'</del><br><strong>'+money(x.discount_price)+'</strong>':money(x.price))+'</td><td>'+(x.price_unit==="kg"?"للكيلو":"للقطعة")+'</td><td>'+(x.active?"نشط":"مخفي")+'</td><td>'+(x.notes_enabled?"مفعلة":"مقفولة")+'</td><td><button class="btn-small" data-edit-product="'+x.id+'">تعديل</button> <button class="btn-small" data-toggle="'+x.id+'" data-active="'+x.active+'">'+(x.active?"إخفاء":"تفعيل")+'</button> <button class="btn-small" data-notes-toggle="'+x.id+'" data-notes-enabled="'+x.notes_enabled+'">'+(x.notes_enabled?"إيقاف الملاحظات":"تفعيل الملاحظات")+'</button> <button class="btn-small" data-delete-product="'+x.id+'" style="background:#a83232;color:#fff;border-color:#a83232">🗑 حذف</button></td></tr>').join("")+"</tbody></table></div>";
@@ -375,11 +387,13 @@ function productForm(cats,item){
     toast(item?"تم تعديل المنتج":"تمت إضافة المنتج");products()
   };
 }
-async function categories(){const r=await db.from("categories").select("*").order("sort_order"),rows=r.data||[];$("#view").innerHTML='<div class="toolbar"><button class="primary-btn" id="newCat">+ إضافة قسم</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>القسم</th><th>الاسم الإنجليزي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>'+rows.map(x=>"<tr><td>"+(x.icon||"•")+" "+x.name+"</td><td>"+(x.name_en||"—")+"</td><td>"+(x.active?"نشط":"مخفي")+'</td><td><button class="btn-small" data-edit-cat="'+x.id+'">تعديل</button> <button class="btn-small" data-delete-cat="'+x.id+'" style="background:#a83232;color:#fff;border-color:#a83232">🗑 حذف</button></td></tr>').join("")+"</tbody></table></div>";$("#newCat").onclick=()=>categoryForm();document.querySelectorAll("[data-edit-cat]").forEach(b=>b.onclick=()=>categoryForm(rows.find(x=>x.id===b.dataset.editCat)));document.querySelectorAll("[data-delete-cat]").forEach(b=>b.onclick=async()=>{const category=rows.find(x=>String(x.id)===b.dataset.deleteCat);if(!category)return;if(!confirm('هل أنت متأكد من حذف القسم "'+category.name+'"؟'))return;b.disabled=true;const linked=await db.from("products").select("id").eq("category_id",category.id);if(linked.error){b.disabled=false;return toast("تعذر التحقق من منتجات القسم: "+linked.error.message)}if((linked.data||[]).length){b.disabled=false;return toast("لا يمكن حذف القسم لأنه يحتوي على منتجات. انقل المنتجات لقسم آخر أو احذفها أولًا.")}if(!await requireDeletePassword("لحذف القسم")){b.disabled=false;return}const result=await db.from("categories").delete().eq("id",category.id);if(result.error){b.disabled=false;return toast("تعذر حذف القسم: "+result.error.message)}toast("تم حذف القسم");categories()})}
+async function categories(){
+ invalidateAdminView("categories");const r=await db.from("categories").select("*").order("sort_order"),rows=r.data||[];$("#view").innerHTML='<div class="toolbar"><button class="primary-btn" id="newCat">+ إضافة قسم</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>القسم</th><th>الاسم الإنجليزي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>'+rows.map(x=>"<tr><td>"+(x.icon||"•")+" "+x.name+"</td><td>"+(x.name_en||"—")+"</td><td>"+(x.active?"نشط":"مخفي")+'</td><td><button class="btn-small" data-edit-cat="'+x.id+'">تعديل</button> <button class="btn-small" data-delete-cat="'+x.id+'" style="background:#a83232;color:#fff;border-color:#a83232">🗑 حذف</button></td></tr>').join("")+"</tbody></table></div>";$("#newCat").onclick=()=>categoryForm();document.querySelectorAll("[data-edit-cat]").forEach(b=>b.onclick=()=>categoryForm(rows.find(x=>x.id===b.dataset.editCat)));document.querySelectorAll("[data-delete-cat]").forEach(b=>b.onclick=async()=>{const category=rows.find(x=>String(x.id)===b.dataset.deleteCat);if(!category)return;if(!confirm('هل أنت متأكد من حذف القسم "'+category.name+'"؟'))return;b.disabled=true;const linked=await db.from("products").select("id").eq("category_id",category.id);if(linked.error){b.disabled=false;return toast("تعذر التحقق من منتجات القسم: "+linked.error.message)}if((linked.data||[]).length){b.disabled=false;return toast("لا يمكن حذف القسم لأنه يحتوي على منتجات. انقل المنتجات لقسم آخر أو احذفها أولًا.")}if(!await requireDeletePassword("لحذف القسم")){b.disabled=false;return}const result=await db.from("categories").delete().eq("id",category.id);if(result.error){b.disabled=false;return toast("تعذر حذف القسم: "+result.error.message)}toast("تم حذف القسم");categories()})}
 function categoryForm(item){$("#view").innerHTML='<div class="form-card"><div class="notice">'+(item?"تعديل بيانات القسم.":"إضافة قسم جديد.")+'</div><form id="cf" class="form-grid"><label>اسم القسم<input name="name" value="'+(item?item.name:"")+'" required></label><label>الاسم الإنجليزي<input name="name_en" value="'+(item&&item.name_en||"")+'"></label><label>الأيقونة<input name="icon" value="'+(item&&item.icon||"")+'"></label><div><button class="primary-btn">'+(item?"حفظ التعديلات":"حفظ القسم")+'</button> <button type="button" class="secondary-btn" id="cancelCat">إلغاء</button></div></form></div>';$("#cancelCat").onclick=categories;$("#cf").onsubmit=async e=>{e.preventDefault();if(!await requireDeletePassword(item?"لتعديل القسم":"لإضافة القسم"))return;const f=new FormData(e.target),data={name:f.get("name"),name_en:f.get("name_en")||null,icon:f.get("icon")||null};const r=item?await db.from("categories").update(data).eq("id",item.id):await db.from("categories").insert({...data,active:true});if(r.error)return toast("تعذر حفظ القسم: "+r.error.message);toast(item?"تم تعديل القسم":"تمت إضافة القسم");categories()}}
 async function passwordHash(value){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(value)));return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function requireDeletePassword(action="لإتمام التعديل"){const entered=prompt("اكتب كلمة مرور تعديل النظام "+action+":");if(entered===null)return false;const saved=settings?.admin_delete_password_hash||"8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";if(await passwordHash(entered)!==saved){toast("كلمة المرور غير صحيحة");return false}return true}
 async function settingsView(){
+ invalidateAdminView("settings");
  if(!settings){const r=await db.from("cafe_settings").select("*").limit(1).maybeSingle();settings=r.data}
  if(!settings)return $("#view").innerHTML='<div class="notice">تعذر تحميل الإعدادات.</div>';
  const safe=v=>String(v??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
