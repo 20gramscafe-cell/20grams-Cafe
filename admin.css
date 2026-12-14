@@ -325,3 +325,8 @@ body{
  .report-line-wrap{margin-inline:-6px;padding-top:18px}
  .report-line-chart{min-width:760px}
 }
+
+/* Settings forms: keep action buttons on their own centered row below all fields */
+.settings-form-actions{grid-column:1/-1;display:flex;justify-content:center;align-items:center;padding-top:6px}
+.settings-form-actions .primary-btn{min-width:190px;max-width:100%}
+@media(max-width:760px){.settings-form-actions .primary-btn{width:100%;min-width:0}}
