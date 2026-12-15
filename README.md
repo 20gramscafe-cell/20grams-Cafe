@@ -1,3 +1,3 @@
-# A&S Café
+# 20grams Café
 
 Premium café ordering and management system.
