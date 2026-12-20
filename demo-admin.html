@@ -58,11 +58,11 @@ function phoneMask(v){const s=String(v||"");return s.length>5?s.slice(0,3)+"•�
 function activate(name){document.querySelectorAll(".demo-panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));document.querySelectorAll("[data-panel]").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));$("#viewTitle").textContent=({orders:"الطلبات",reports:"التقارير",products:"المنتجات",categories:"الأقسام",settings:"الإعدادات"})[name];$("#stats").style.display=name==="orders"?"grid":"none"}
 document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>activate(b.dataset.panel)));
 async function main(){
- const token=location.hash.slice(1);history.replaceState(null,"",location.pathname+location.search);
+ let token=location.hash.slice(1);if(!token){try{token=sessionStorage.getItem("20grams_admin_demo_token")||""}catch(e){}}if(token&&/^[a-f0-9]{64}$/.test(token)){try{sessionStorage.setItem("20grams_admin_demo_token",token)}catch(e){}}history.replaceState(null,"",location.pathname+location.search);
  if(!/^[a-f0-9]{64}$/.test(token))throw Error("رابط المعاينة غير صالح");
  const used=await call({action:"consume",token});if(used.page_type!=="admin")throw Error("الرابط ليس مخصصًا لمعاينة الإدارة");
  const session=used.session;
- let expired=false;setTimeout(()=>{expired=true;document.body.innerHTML='<main class="login-view"><div class="login-card"><div class="brand-mark">20<span>GRAMS</span></div><h1>انتهت صلاحية المعاينة</h1><p>اطلب رابطًا جديدًا من لوحة الإدارة.</p></div></main>'},180000);
+
  const queries=[
   {table:"orders",action:"select",limit:100,orders:[{column:"created_at",ascending:false}]},
   {table:"products",action:"select",limit:300,orders:[{column:"sort_order",ascending:true}]},
@@ -70,9 +70,8 @@ async function main(){
   {table:"cafe_settings",action:"select",limit:1}
  ];
  const results=await Promise.all(queries.map(query=>call({action:"admin_read",session,query})));
- if(expired)return;
  const [orders,products,categories,settings]=results.map(x=>x.data||[]);
- $("#status").textContent="تم التحقق — تنتهي المعاينة بعد 3 دقائق من فتح الرابط. جميع البيانات للعرض فقط.";
+ $("#status").textContent="تم التحقق — الرابط نشط حتى تقوم الإدارة بإلغائه. جميع البيانات للعرض فقط.";
  $("#stats").innerHTML='<div class="stat"><small>إجمالي الطلبات المعروضة</small><b>'+orders.length+'</b></div><div class="stat"><small>المنتجات</small><b>'+products.length+'</b></div><div class="stat"><small>الأقسام</small><b>'+categories.length+'</b></div><div class="stat"><small>حالة المعاينة</small><b style="font-size:20px">قراءة فقط</b></div>';
  $("#panel-orders").innerHTML='<h3 class="section-title">أحدث الطلبات</h3>'+table(orders,[["order_number","رقم الطلب"],["customer_name","اسم العميل"],["customer_phone","رقم الهاتف",phoneMask],["status","الحالة"],["total","الإجمالي"],["created_at","وقت الطلب",v=>v?new Date(v).toLocaleString("ar-EG"):"—"]]);
  $("#panel-reports").innerHTML='<div class="stats"><div class="stat"><small>إجمالي الطلبات</small><b>'+orders.length+'</b></div><div class="stat"><small>الطلبات المكتملة</small><b>'+orders.filter(o=>o.status==="completed").length+'</b></div><div class="stat"><small>إجمالي مبيعات المكتمل</small><b>'+orders.filter(o=>o.status==="completed").reduce((s,o)=>s+Number(o.total||0),0).toFixed(2)+' EGP</b></div><div class="stat"><small>متوسط قيمة الطلب المكتمل</small><b>'+(()=>{const a=orders.filter(o=>o.status==="completed");return a.length?(a.reduce((s,o)=>s+Number(o.total||0),0)/a.length).toFixed(2):"0.00"})()+' EGP</b></div></div><div class="notice">ملخص تقريبي للطلبات التي أتاحها رابط المعاينة فقط.</div>';
