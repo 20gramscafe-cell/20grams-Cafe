@@ -104,22 +104,14 @@ async function loadQuery(label,query){
 }
 async function init(){
  loadTrackingTokens();renderTrackingBadge();
- const demoMatch=location.hash.match(/(?:^#|&)demo=([a-f0-9]{64})(?:&|$)/);let menuRequest;
+ let demoMatch=location.hash.match(/(?:^#|&)demo=([a-f0-9]{64})(?:&|$)/);if(!demoMatch){try{const saved=JSON.parse(sessionStorage.getItem('20grams_demo_preview_state_v1')||'null');if(saved?.token&&/^[a-f0-9]{64}$/.test(saved.token))demoMatch=[null,saved.token]}catch(e){}}let menuRequest;
  // A consumed demo URL is removed from the address bar, so preserve its state for this tab.
  // This prevents refresh from silently falling back to the live customer storefront.
  const demoMarkerKey="20grams_demo_preview_state_v1";
- if(!demoMatch){
-  let priorDemo=null;try{priorDemo=JSON.parse(sessionStorage.getItem(demoMarkerKey)||"null")}catch(e){}
-  if(priorDemo&&priorDemo.expiresAt){
-   const expired=Date.now()>=Number(priorDemo.expiresAt);
-   document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#090807;color:#f4eadb;text-align:center;padding:24px"><div><h2>'+(expired?"انتهت صلاحية المعاينة":"تم استخدام رابط المعاينة")+'</h2><p>هذا الرابط مخصص للاستخدام مرة واحدة. اطلب رابطًا جديدًا من الإدارة.</p></div></main>';
-   return;
-  }
- }
  if(demoMatch){
   const used=await db.functions.invoke("demo-gateway",{body:{action:"consume",token:demoMatch[1]}});history.replaceState(null,"",location.pathname+location.search);
   if(used.error||!used.data?.session||used.data.page_type!=="customer"){document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#090807;color:#f4eadb;text-align:center;padding:24px"><div><h2>رابط المعاينة غير صالح</h2><p>قد يكون استُخدم أو انتهت صلاحيته.</p></div></main>';return}
-  demoMode=true;demoSession=used.data.session;const demoExpiresAt=Date.now()+180000;try{sessionStorage.setItem(demoMarkerKey,JSON.stringify({expiresAt:demoExpiresAt,token:demoMatch[1]}))}catch(e){}setTimeout(()=>{document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#090807;color:#f4eadb;text-align:center;padding:24px"><div><h2>انتهت صلاحية المعاينة</h2><p>اطلب رابطًا جديدًا من الإدارة.</p></div></main>'},180000);document.body.classList.add("demo-preview");const demoStyle=document.createElement("style");demoStyle.textContent=".demo-preview .product{cursor:default}.demo-preview #sendOrder{opacity:.72;cursor:not-allowed}.demo-preview #toast{z-index:10001;top:76px;max-width:calc(100vw - 28px);width:max-content;text-align:center}";document.head.appendChild(demoStyle);const banner=document.createElement("div");banner.textContent="وضع المعاينة — تصفح المنيو والسلة وطلباتي متاح، وإرسال الطلبات معطّل";banner.style.cssText="position:sticky;top:0;z-index:9999;background:#b98a4b;color:#160f08;text-align:center;padding:10px;font-weight:800";document.body.prepend(banner);
+  demoMode=true;demoSession=used.data.session;try{sessionStorage.setItem(demoMarkerKey,JSON.stringify({token:demoMatch[1]}))}catch(e){}document.body.classList.add("demo-preview");const demoStyle=document.createElement("style");demoStyle.textContent=".demo-preview .product{cursor:default}.demo-preview #sendOrder{opacity:.72;cursor:not-allowed}.demo-preview #toast{z-index:10001;top:76px;max-width:calc(100vw - 28px);width:max-content;text-align:center}";document.head.appendChild(demoStyle);const banner=document.createElement("div");banner.textContent="وضع المعاينة — تصفح المنيو والسلة وطلباتي متاح، وإرسال الطلبات معطّل";banner.style.cssText="position:sticky;top:0;z-index:9999;background:#b98a4b;color:#160f08;text-align:center;padding:10px;font-weight:800";document.body.prepend(banner);
   menuRequest=db.functions.invoke("demo-gateway",{body:{action:"customer_menu",session:demoSession}}).then(r=>r.error?{data:null,error:r.error}:{data:r.data?.data||null,error:null});
  }else{menuRequest=db.functions.invoke("customer-gateway",{body:{action:"get_menu"}}).then(r=>r.error?{data:null,error:r.error}:{data:r.data||null,error:null})}
  const menuResult=await loadQuery("المنيو",menuRequest);
