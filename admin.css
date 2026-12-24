@@ -330,3 +330,6 @@ body{
 .settings-form-actions{grid-column:1/-1;display:flex;justify-content:center;align-items:center;padding-top:6px}
 .settings-form-actions .primary-btn{min-width:190px;max-width:100%}
 @media(max-width:760px){.settings-form-actions .primary-btn{width:100%;min-width:0}}
+
+.brand-logo-image{display:block;width:62px;height:68px;object-fit:contain;flex:0 0 auto}.side-brand .brand-logo-image{width:76px;height:88px}.login-logo{width:112px;height:132px;margin:0 auto 14px}.side-brand .brand-lockup small{display:none}
+@media(max-width:850px){.side-brand .brand-logo-image{width:48px;height:58px}}
