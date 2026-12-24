@@ -45,7 +45,7 @@ html,body{min-height:100%;}body{min-height:100dvh;display:flex;flex-direction:co
 .developer-footer a:hover{background:rgba(218,181,101,.14)}
 
 
-/* Responsive polish and unified 20GRAMS logo */
+/* Responsive polish and unified TIBA logo */
 .brand-mark{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(24px,4vw,31px);font-weight:800;letter-spacing:-1.4px;line-height:1;color:#fff8eb;text-shadow:0 2px 18px rgba(216,173,92,.14)}
 .brand-mark span{color:var(--gold2);font-size:.78em;letter-spacing:-.7px}
 .brand-lockup{padding:5px 9px;border:1px solid rgba(216,173,92,.38);border-radius:12px;background:linear-gradient(145deg,rgba(216,173,92,.11),rgba(255,255,255,.015))}
@@ -218,7 +218,7 @@ body>.developer-footer .developer-contacts a:active{background:rgba(218,181,101,
 .product .add::before{content:'+';display:block;font-family:Arial,sans-serif;font-size:23px;font-weight:500;line-height:1;position:relative;top:-4px;}
 
 
-/* ===== 20GRAMS CUSTOMER EXPERIENCE — complete visual refresh ===== */
+/* ===== TIBA CUSTOMER EXPERIENCE — complete visual refresh ===== */
 :root{
  --bg:#080706;--panel:#15110e;--panel2:#1d1712;--gold:#d9b36a;--gold2:#f4d797;
  --cream:#fff8ed;--muted:#b6a999;--line:rgba(231,195,128,.15);
