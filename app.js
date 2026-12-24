@@ -43,7 +43,6 @@ const db={
  },
  functions:{async invoke(name,{body}={}){try{const res=await fetch(SUPABASE_URL+"/functions/v1/"+name,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await res.json().catch(()=>null);return res.ok?{data,error:null}:{data:null,error:{message:data?.error||"Function request failed"}}}catch(error){return {data:null,error}}}}
 };
-let demoMode=false,demoSession=null;
 const state={settings:null,categories:[],products:[],groups:[],modifiers:[],links:[],category:null,cart:[],trackingToken:null,trackingTimer:null,trackingTokens:[],myOrdersSignature:null,notificationTimer:null,knownStatuses:{}};
 function requestCustomerNotifications(){if(!("Notification" in window))return Promise.resolve("unsupported");return Notification.permission==="granted"?Promise.resolve("granted"):Notification.requestPermission().catch(()=>Notification.permission)}
 function playCustomerAlert(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();[880,660,880].forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+i*.22;osc.type="sine";osc.frequency.value=hz;gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(.14,start+.025);gain.gain.exponentialRampToValueAtTime(.001,start+.18);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.19);osc.onended=()=>{if(i===2)ctx.close()}})}catch(e){}}
@@ -104,16 +103,7 @@ async function loadQuery(label,query){
 }
 async function init(){
  loadTrackingTokens();renderTrackingBadge();
- let demoMatch=location.hash.match(/(?:^#|&)demo=([a-f0-9]{64})(?:&|$)/);if(!demoMatch){try{const saved=JSON.parse(sessionStorage.getItem('20grams_demo_preview_state_v1')||'null');if(saved?.token&&/^[a-f0-9]{64}$/.test(saved.token))demoMatch=[null,saved.token]}catch(e){}}let menuRequest;
- // A consumed demo URL is removed from the address bar, so preserve its state for this tab.
- // This prevents refresh from silently falling back to the live customer storefront.
- const demoMarkerKey="20grams_demo_preview_state_v1";
- if(demoMatch){
-  const used=await db.functions.invoke("demo-gateway",{body:{action:"consume",token:demoMatch[1]}});history.replaceState(null,"",location.pathname+location.search);
-  if(used.error||!used.data?.session||used.data.page_type!=="customer"){document.body.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;background:#090807;color:#f4eadb;text-align:center;padding:24px"><div><h2>رابط المعاينة غير صالح</h2><p>قد يكون استُخدم أو انتهت صلاحيته.</p></div></main>';return}
-  demoMode=true;demoSession=used.data.session;try{sessionStorage.setItem(demoMarkerKey,JSON.stringify({token:demoMatch[1]}))}catch(e){}document.body.classList.add("demo-preview");const demoStyle=document.createElement("style");demoStyle.textContent=".demo-preview .product{cursor:default}.demo-preview #sendOrder{opacity:.72;cursor:not-allowed}.demo-preview #toast{z-index:10001;top:76px;max-width:calc(100vw - 28px);width:max-content;text-align:center}";document.head.appendChild(demoStyle);const banner=document.createElement("div");banner.textContent="وضع المعاينة — تصفح المنيو والسلة وطلباتي متاح، وإرسال الطلبات معطّل";banner.style.cssText="position:sticky;top:0;z-index:9999;background:#b98a4b;color:#160f08;text-align:center;padding:10px;font-weight:800";document.body.prepend(banner);
-  menuRequest=db.functions.invoke("demo-gateway",{body:{action:"customer_menu",session:demoSession}}).then(r=>r.error?{data:null,error:r.error}:{data:r.data?.data||null,error:null});
- }else{menuRequest=db.functions.invoke("customer-gateway",{body:{action:"get_menu"}}).then(r=>r.error?{data:null,error:r.error}:{data:r.data||null,error:null})}
+  const menuRequest=db.functions.invoke("customer-gateway",{body:{action:"get_menu"}}).then(r=>r.error?{data:null,error:r.error}:{data:r.data||null,error:null});
  const menuResult=await loadQuery("المنيو",menuRequest);
  state.settings=menuResult.data?.settings||{tax_percent:14,service_percent:8,cafe_name:"20grams Cafe"};
  state.categories=menuResult.data?.categories||[];state.products=menuResult.data?.products||[];state.groups=menuResult.data?.groups||[];state.modifiers=menuResult.data?.modifiers||[];state.links=menuResult.data?.links||[];
@@ -209,7 +199,7 @@ function normalizeEgyptianPhone(value){
  else if(phone.startsWith("20"))phone="0"+phone.slice(2);
  return /^01[0125][0-9]{8}$/.test(phone)?phone:null;
 }
-async function sendOrder(){if(demoMode)return toast("تنبيه: لم يتم إرسال الطلب — رابط المعاينة مخصص للعرض فقط ولا يستقبل طلبات حقيقية.");
+async function sendOrder(){
  if(!state.cart.length)return toast("السلة فارغة");
  if("Notification" in window&&Notification.permission==="default"){requestCustomerNotifications().then(p=>{if(p==="granted")toast("تم تفعيل إشعارات جاهزية الطلب")})}
  const customerName=$("#customerName").value.trim();
