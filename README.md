@@ -1,3 +1,3 @@
-# 20grams Café
+# TIBA Café
 
 Premium café ordering and management system.
