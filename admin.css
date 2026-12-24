@@ -333,3 +333,11 @@ body{
 
 .brand-logo-image{display:block;width:62px;height:68px;object-fit:contain;flex:0 0 auto}.side-brand .brand-logo-image{width:76px;height:88px}.login-logo{width:112px;height:132px;margin:0 auto 14px}.side-brand .brand-lockup small{display:none}
 @media(max-width:850px){.side-brand .brand-logo-image{width:48px;height:58px}}
+
+/* TIBA logo sizing: preserve the original oval proportions across admin screens */
+.brand-lockup{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.brand-logo-image{display:block;object-fit:contain;object-position:center;max-width:100%;height:auto}
+.side-brand .brand-logo-image{width:82px;height:108px}
+.login-logo{width:118px;height:154px;max-width:42vw;margin:0 auto 14px}
+@media(max-width:850px){.side-brand .brand-logo-image{width:58px;height:76px}}
+@media(max-width:480px){.login-logo{width:100px;height:130px}}
