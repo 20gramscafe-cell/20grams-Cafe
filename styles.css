@@ -644,3 +644,18 @@ footer:not(.developer-footer){background:rgba(255,255,255,.72)!important;border-
 .detail-lightbox button{position:absolute;top:18px;right:22px;border:0;background:transparent;color:white;font-size:42px;cursor:pointer}
 @media(max-width:800px){.product-detail-layout{grid-template-columns:1fr;gap:22px}.detail-main-image{height:clamp(270px,78vw,480px)}.product-detail-page{padding:16px 12px 40px}.product-detail-wrap{border-radius:20px}.detail-info{padding:0 2px}}
 @media(max-width:420px){.detail-main-image{height:300px}.detail-thumb{width:65px;height:65px;flex-basis:65px}.detail-add{font-size:13px;padding:13px 9px}}
+
+
+/* TIBA warm ivory page background — subtle orange blended into white */
+html,body{
+  background-color:#fffaf5!important;
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(246,190,143,.22) 0%,rgba(246,190,143,0) 38%),
+    radial-gradient(ellipse at 92% 38%,rgba(238,168,119,.15) 0%,rgba(238,168,119,0) 42%),
+    linear-gradient(145deg,#fffaf5 0%,#fff7ef 48%,#fffdfb 100%)!important;
+  color:#59463d!important;
+}
+.menu-section,.product-detail-page{background:transparent!important}
+.product-detail-wrap{background:rgba(255,253,250,.82)!important}
