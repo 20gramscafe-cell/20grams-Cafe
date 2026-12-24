@@ -586,3 +586,25 @@ footer:not(.developer-footer){background:rgba(255,255,255,.72)!important;border-
 @media(max-width:360px){
  .menu-head-actions .orders-btn,.menu-head-actions .icon-btn{padding:0 10px!important;font-size:12px!important}
 }
+
+
+/* TIBA customer actions — warm orders button + clear cart button */
+.menu-head-actions .orders-btn{
+  background:linear-gradient(135deg,#c77d70 0%,#ad6258 100%)!important;
+  color:#fff!important;border:1px solid #b96e63!important;
+  box-shadow:0 6px 16px rgba(173,98,88,.20),inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+.menu-head-actions .orders-btn i{
+  background:rgba(255,255,255,.22)!important;color:#fff!important;
+}
+.menu-head-actions .icon-btn{
+  background:linear-gradient(135deg,#829681 0%,#657d68 100%)!important;
+  color:#fff!important;border:1px solid #718a74!important;
+  box-shadow:0 6px 16px rgba(101,125,104,.20),inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+.menu-head-actions .icon-btn .cart-symbol{color:#fff!important;font-size:20px}
+.menu-head-actions .icon-btn i{
+  background:rgba(255,255,255,.22)!important;color:#fff!important;
+}
+.menu-head-actions .orders-btn:hover{border-color:#a85c53!important;box-shadow:0 9px 20px rgba(173,98,88,.27)!important}
+.menu-head-actions .icon-btn:hover{border-color:#58715b!important;box-shadow:0 9px 20px rgba(101,125,104,.27)!important}
