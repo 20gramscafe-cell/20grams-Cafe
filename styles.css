@@ -547,3 +547,42 @@ footer:not(.developer-footer){background:rgba(255,255,255,.72)!important;border-
 /* Customer menu-first header actions */
 .menu-head-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.menu-head-actions .top-actions{display:flex;align-items:center;gap:8px}.menu-head-actions .orders-btn{background:#fff;border-color:#eadbd2;color:#654b42}.menu-head-actions .orders-btn i{background:#d98c78;color:#fff}
 @media(max-width:720px){.menu-head-actions{width:100%;justify-content:space-between}.section-head{flex-direction:column;align-items:stretch}.menu-head-actions .top-actions{margin-inline-start:auto}}
+
+
+/* Refined customer menu action buttons */
+.menu-head-actions{gap:14px!important}
+.menu-head-actions .top-actions{gap:10px!important}
+.menu-head-actions .orders-btn,
+.menu-head-actions .icon-btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  gap:8px;height:46px;min-width:112px;padding:0 17px!important;
+  border:1px solid #ead9ce!important;border-radius:15px!important;
+  background:linear-gradient(180deg,#fff 0%,#fff8f3 100%)!important;
+  color:#65483e!important;font-family:inherit;font-size:14px!important;font-weight:800;
+  box-shadow:0 5px 14px rgba(104,68,53,.08),inset 0 1px 0 #fff;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.menu-head-actions .orders-btn:hover,
+.menu-head-actions .icon-btn:hover{transform:translateY(-2px);border-color:#d7aa98!important;box-shadow:0 8px 18px rgba(104,68,53,.13)}
+.menu-head-actions .orders-btn:active,
+.menu-head-actions .icon-btn:active{transform:translateY(0) scale(.98)}
+.menu-head-actions .orders-btn i,
+.menu-head-actions .icon-btn i{
+  position:static;display:inline-grid;place-items:center;min-width:21px;height:21px;
+  margin:0!important;padding:0 5px;border-radius:8px;
+  background:#f1d5ca!important;color:#8b5147!important;font-size:11px;font-style:normal;font-weight:900;
+  box-shadow:none!important
+}
+.menu-head-actions .icon-btn{width:auto!important;min-width:104px!important;font-size:14px!important}
+.menu-head-actions .cart-symbol{font-size:19px;line-height:1;color:#b87563}
+.menu-head-actions .cart-label{font-size:14px}
+@media(max-width:720px){
+ .menu-head-actions{gap:10px!important}
+ .menu-head-actions .top-actions{gap:8px!important}
+ .menu-head-actions .orders-btn,.menu-head-actions .icon-btn{height:43px;min-width:0;padding:0 13px!important;border-radius:13px!important;font-size:13px!important}
+ .menu-head-actions .icon-btn{width:auto!important;min-width:0!important}
+ .menu-head-actions .cart-symbol{font-size:17px}
+}
+@media(max-width:360px){
+ .menu-head-actions .orders-btn,.menu-head-actions .icon-btn{padding:0 10px!important;font-size:12px!important}
+}
