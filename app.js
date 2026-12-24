@@ -125,16 +125,42 @@ function renderProducts(){
   const shownPrice=discounted?Number(p.discount_price):Number(p.price);
   return `
    <article class="product">
-    <div class="product-img" style="background-image:url('${image}')"></div>
+    <div class="product-img" data-open-product="${p.id}" role="button" tabindex="0" aria-label="عرض تفاصيل ${esc(p.name)}" style="background-image:url('${image}')"></div>
     <div class="product-body">
-     <h3>${esc(p.name)}</h3>
+     <h3 data-open-product="${p.id}" class="product-title-link">${esc(p.name)}</h3>
      <p>${esc(p.description||"اختيار فاخر من TIBA.")}</p>
      <div class="price-row"><span class="price">${discounted?`<del class="customer-old-price">${money(p.price)}</del><strong class="customer-sale-price">${money(shownPrice)}</strong>`:money(shownPrice)}${p.price_unit==="kg"?" / كجم":""}</span><button class="add" data-product="${p.id}">+</button></div>
     </div>
    </article>`;
  }).join(""):'<div class="empty">لا توجد منتجات في هذا القسم.</div>';
- $("#products").onclick=function(e){const b=e.target.closest("[data-product]");if(!b)return;e.preventDefault();e.stopPropagation();openProduct(b.dataset.product)};
+ $("#products").onclick=function(e){const detail=e.target.closest("[data-open-product]");if(detail){e.preventDefault();openProductPage(detail.dataset.openProduct);return}const b=e.target.closest("[data-product]");if(!b)return;e.preventDefault();e.stopPropagation();openProduct(b.dataset.product)};$("#products").onkeydown=function(e){const detail=e.target.closest("[data-open-product]");if(detail&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openProductPage(detail.dataset.openProduct)}};
 }
+function productGalleryImages(p){
+ const extras=Array.isArray(p.image_urls)?p.image_urls:[];
+ return [...new Set([p.image_url,...extras].filter(Boolean))];
+}
+function openProductPage(id){
+ const p=state.products.find(function(x){return String(x.id)===String(id)});if(!p)return;
+ const images=productGalleryImages(p),shownImages=images.length?images:[imgUrl(p)];
+ const discounted=p.discount_price!==null&&p.discount_price!==undefined&&Number(p.discount_price)<Number(p.price);
+ const price=discounted?Number(p.discount_price):Number(p.price);
+ const gallery=shownImages.map(function(url,index){return '<button type="button" class="detail-thumb '+(index===0?'active':'')+'" data-gallery-index="'+index+'" aria-label="الصورة '+(index+1)+'"><img src="'+esc(url)+'" alt="'+esc(p.name)+' - '+(index+1)+'"></button>'}).join("");
+ const page=$("#productPage"),menu=$("#menuSection");
+ page.innerHTML='<div class="product-detail-wrap"><button type="button" class="detail-back" id="backToMenu">← الرجوع للقائمة</button><div class="product-detail-layout"><div class="detail-gallery"><div class="detail-main-image" id="detailMainImage" role="button" tabindex="0" aria-label="تكبير صورة المنتج" style="background-image:url(\''+esc(shownImages[0])+'\')"><span class="detail-zoom-hint">اضغط لتكبير الصورة</span></div>'+(shownImages.length>1?'<div class="detail-thumbnails">'+gallery+'</div>':'')+'</div><div class="detail-info"><span class="eyebrow">TIBA PRODUCT DETAILS</span><h1>'+esc(p.name)+'</h1><div class="detail-price">'+(discounted?'<del>'+money(p.price)+'</del> ':'')+'<strong>'+money(price)+'</strong>'+(p.price_unit==="kg"?' <small>/ كجم</small>':'')+'</div><div class="detail-description-title">وصف المنتج</div><p class="detail-description">'+esc(p.description||"اختيار فاخر من TIBA، تم اختياره بعناية ليقدم لك مذاقًا مميزًا.")+'</p><div class="detail-highlights"><span>✦ جودة مختارة بعناية</span><span>✦ تحضير طازج</span></div><button type="button" class="primary-btn detail-add" id="detailAddToCart">اختيار الكمية والإضافات · إضافة للسلة</button><small class="detail-note">يمكنك تحديد الكمية والإضافات والملاحظات قبل الإضافة.</small></div></div></div>';
+ menu.classList.add("hidden");page.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+ history.pushState({tibaProduct:String(id)},"","#product-"+encodeURIComponent(id));
+ $("#backToMenu").onclick=()=>{if(location.hash.startsWith("#product-"))history.back();else showMenuPage()};
+ let current=0;
+ function selectImage(index){current=(index+shownImages.length)%shownImages.length;const main=$("#detailMainImage");main.style.backgroundImage="url('"+shownImages[current].replace(/'/g,"%27")+"')";page.querySelectorAll("[data-gallery-index]").forEach(function(b){b.classList.toggle("active",Number(b.dataset.galleryIndex)===current)})}
+ page.querySelectorAll("[data-gallery-index]").forEach(function(b){b.onclick=()=>selectImage(Number(b.dataset.galleryIndex))});
+ const zoom=()=>{const overlay=document.createElement("div");overlay.className="detail-lightbox";overlay.innerHTML='<button type="button" aria-label="إغلاق">×</button><img src="'+esc(shownImages[current])+'" alt="'+esc(p.name)+'">';overlay.onclick=()=>overlay.remove();document.body.appendChild(overlay)};
+ $("#detailMainImage").onclick=zoom;$("#detailMainImage").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zoom()}};
+ $("#detailAddToCart").onclick=()=>openProduct(id);
+}
+function showMenuPage(){
+ $("#productPage").classList.add("hidden");$("#menuSection").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+}
+window.addEventListener("popstate",function(){if(!location.hash.startsWith("#product-"))showMenuPage()});
 function openProduct(id){
  const p=state.products.find(function(x){return x.id===id}); if(!p)return;
  const groupIds=state.links.filter(function(x){return x.product_id===id}).map(function(x){return x.group_id});
