@@ -341,3 +341,73 @@ body{
 .login-logo{width:118px;height:154px;max-width:42vw;margin:0 auto 14px}
 @media(max-width:850px){.side-brand .brand-logo-image{width:58px;height:76px}}
 @media(max-width:480px){.login-logo{width:100px;height:130px}}
+
+
+/* ===== TIBA Admin — matching light patisserie theme ===== */
+:root{
+ --panel:#fff;--gold:#ad6b57;--gold2:#b96f60;--text:#4d3933;--muted:#8c766d;
+ --line:rgba(112,75,61,.14);--ui-border:rgba(112,75,61,.14);--ui-gold:#ad6b57;
+}
+html,body{background:#fffaf5!important;color:#4d3933!important}
+body{background:radial-gradient(ellipse at 80% 0,rgba(244,220,207,.55),transparent 38%),linear-gradient(180deg,#fffaf5,#fff7f0 55%,#fffdf9)!important;color:#4d3933!important}
+.login-view{background:radial-gradient(ellipse at 50% 0,rgba(244,220,207,.62),transparent 65%),#fffaf5!important}
+.login-card{background:rgba(255,255,255,.94)!important;border:1px solid #ead8ce!important;box-shadow:0 25px 80px rgba(91,61,49,.12)!important}
+.login-card h1,.login-card h3{color:#503b34!important}
+.login-card p{color:#8c766d!important}
+.login-card input,.form-grid input,.form-grid select,.toolbar input,.accounting-period input,.report-toolbar input{background:#fffaf6!important;color:#503b34!important;border-color:#e7d5cb!important}
+.login-card input::placeholder,.toolbar input::placeholder{color:#aa968d!important}
+.login-card input:focus,.form-grid input:focus,.form-grid select:focus{border-color:#c77d70!important;box-shadow:0 0 0 3px rgba(199,125,112,.1)!important}
+.login-card>a{color:#ad6b57!important}
+.eyebrow,.invoice-title,.data-table th,.form-card h3{color:#ad6b57!important}
+.sidebar{background:rgba(255,255,255,.94)!important;border-color:#eadbd2!important;box-shadow:-10px 0 28px rgba(91,61,49,.06)!important}
+.sidebar nav button,.logout{color:#806b62!important}
+.sidebar nav button.active,.sidebar nav button:hover{background:#f8e9e1!important;color:#a65f52!important;border-color:#ead5ca!important}
+.side-brand{border-color:#eadbd2!important}
+.dash-head{border-color:#eadbd2!important}
+.dash-head h2{color:#503b34!important}
+.staff i{color:#ad6b57!important}
+#staffName{color:#60483f!important}
+.stats .stat,.stat{background:linear-gradient(145deg,#fff,#fff8f3)!important;border:1px solid #efdfd6!important;box-shadow:0 8px 24px rgba(91,61,49,.045)!important}
+.stat small{color:#8c766d!important}
+.stat b{color:#503b34!important}
+.order-card{background:linear-gradient(145deg,#fff,#fff8f3)!important;border:1px solid #efdfd6!important;box-shadow:0 8px 24px rgba(91,61,49,.045)!important}
+.order-card:hover{border-color:#d9aa98!important}
+.order-no,.price,.accounting-period strong{color:#ad6656!important}
+.table-tag,.customer-invoice-meta span{background:#f8eee8!important;color:#80665c!important;border:1px solid #eadbd2!important}
+.items{border-color:#efdfd6!important}
+.item-row{color:#70584f!important}
+.order-meta,.eta-line{color:#8c766d!important}
+.status-select,.eta-select,.btn-small,.secondary-btn,.track-open{background:#fff7f2!important;color:#795d52!important;border-color:#e7d5cb!important}
+.toolbar input,.report-toolbar{background:#fff!important;border-color:#eadbd2!important}
+.table-wrap{background:#fff!important;border-color:#eadbd2!important;box-shadow:0 8px 24px rgba(91,61,49,.04)!important}
+.data-table th{background:#f8eee8!important}
+.data-table td,.data-table th{border-bottom-color:#f0e4dd!important;color:#60483f}
+.data-table tbody tr:hover{background:#fff8f3!important}
+.form-card{background:linear-gradient(145deg,#fff,#fff8f3)!important;border-color:#eadbd2!important;box-shadow:0 8px 24px rgba(91,61,49,.045)!important}
+.form-grid label,.accounting-period label,.report-toolbar label{color:#806b62!important}
+.notice{background:#fff4eb!important;border-color:#ead5ca!important;color:#795d52!important}
+.admin-lock-badge{color:#8c766d!important;border-color:#eadbd2!important}
+.primary-btn{background:linear-gradient(120deg,#d99a83,#b96f60)!important;color:#fff!important;box-shadow:0 8px 20px rgba(185,111,96,.15)!important}
+.danger-btn{background:#fff1ef!important;color:#ad4e4e!important;border-color:#e8c4c0!important}
+.logout-btn{background:#fff1ef!important;color:#ad4e4e!important;border-color:#e8c4c0!important}
+.developer-footer{background:linear-gradient(135deg,#fff,#fff3eb)!important;border-color:#ead0c3!important;box-shadow:0 8px 28px rgba(91,61,49,.08)!important;color:#806b62!important}
+.developer-footer:before,.developer-footer .developer-kicker{color:#ad6b57!important}
+.developer-footer strong{color:#503b34!important}
+.developer-footer .developer-copy{color:#927b71!important}
+.developer-footer a{background:#fffaf6!important;border-color:#e7cfc3!important;color:#9f5d51!important}
+.toast{background:#fff!important;color:#503b34!important;border-color:#ead5ca!important;box-shadow:0 10px 35px rgba(73,53,47,.15)!important}
+.invoice-title,.invoice-totals .invoice-total strong,.customer-invoice-meta b{color:#ad6656!important}
+.invoice-sub,.invoice-note,.invoice-mod{color:#8c766d!important}
+.invoice-totals{border-color:#eadbd2!important}
+.invoice-totals>div{color:#806b62!important}
+.invoice-totals .invoice-total{color:#503b34!important;border-color:#eadbd2!important}
+.report-toolbar{background:#fff!important;border-color:#eadbd2!important}
+.report-card,.report-chart-card{background:#fff!important;border-color:#eadbd2!important;color:#503b34!important}
+.report-card>p,.report-bar-col>b,.report-bar-col small{color:#8c766d!important}
+.report-bar-track,.report-status-row>div{background:#f5e9e1!important}
+.report-bar-track i,.report-status-row i{background:linear-gradient(180deg,#d99a83,#ad6656)!important}
+.report-status-row b{color:#ad6656!important}
+.report-line-wrap{scrollbar-color:rgba(185,111,96,.45) transparent!important}
+.report-chart-legend{color:#60483f!important}
+.report-chart-legend b{color:#8c766d!important}
+@media(max-width:850px){.sidebar{background:rgba(255,255,255,.97)!important;border-top-color:#eadbd2!important}}
