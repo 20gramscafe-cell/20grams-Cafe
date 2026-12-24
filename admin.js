@@ -174,7 +174,7 @@ function showMessage(title,text){
 }
 function showPasswordLogin(message="أدخل كلمة مرور الإدارة للمتابعة."){
   $("#loginView").classList.remove("hidden");$("#appView").classList.add("hidden");
-  $("#loginView").innerHTML='<div class="login-card"><img class="brand-logo-image login-logo" src="tiba-logo.svg" alt="Tiba Patisserie"><h1>دخول الإدارة</h1><p id="loginText">'+message+'</p><form id="adminLoginForm"><label>كلمة مرور الإدارة<input name="password" type="password" autocomplete="current-password" required autofocus></label><button class="primary-btn" type="submit">دخول</button></form></div>';
+  $("#loginView").innerHTML='<div class="login-card"><img class="brand-logo-image login-logo" src="tiba-logo.svg?v=2026122501" alt="Tiba Patisserie"><h1>دخول الإدارة</h1><p id="loginText">'+message+'</p><form id="adminLoginForm"><label>كلمة مرور الإدارة<input name="password" type="password" autocomplete="current-password" required autofocus></label><button class="primary-btn" type="submit">دخول</button></form></div>';
   $("#adminLoginForm").onsubmit=async e=>{
     e.preventDefault();
     const input=String(new FormData(e.target).get("password")||"");
