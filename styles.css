@@ -543,3 +543,7 @@ footer:not(.developer-footer){background:rgba(255,255,255,.72)!important;border-
 .toast{background:#fff!important;color:#503b34!important;border-color:#ead5ca!important;box-shadow:0 10px 35px rgba(73,53,47,.15)!important}
 .error{color:#b84d4d!important}
 @media(max-width:680px){.topbar{background:rgba(255,250,244,.94)!important}.success-actions{background:linear-gradient(transparent,#fff8f2 25%)!important}}
+
+/* Customer menu-first header actions */
+.menu-head-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}.menu-head-actions .top-actions{display:flex;align-items:center;gap:8px}.menu-head-actions .orders-btn{background:#fff;border-color:#eadbd2;color:#654b42}.menu-head-actions .orders-btn i{background:#d98c78;color:#fff}
+@media(max-width:720px){.menu-head-actions{width:100%;justify-content:space-between}.section-head{flex-direction:column;align-items:stretch}.menu-head-actions .top-actions{margin-inline-start:auto}}
