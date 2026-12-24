@@ -17,7 +17,7 @@ html,body{min-height:100%;}body{min-height:100dvh;display:flex;flex-direction:co
 .order-reference{display:block;margin:3px 0 6px;font-size:11px;line-height:1.5;color:#b9a77f;direction:ltr;text-align:right;overflow-wrap:anywhere}
 
 
-/* Responsive layout + refined 20GRAMS identity */
+/* Responsive layout + refined TIBA identity */
 .brand-mark{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(25px,4vw,36px);font-weight:800;letter-spacing:-1.5px;line-height:1;color:#fff8eb;text-shadow:0 2px 18px rgba(216,173,92,.12)}
 .brand-mark span{color:var(--gold2);font-size:.78em;letter-spacing:-.7px}
 .side-brand .brand-mark{padding:9px 13px;border:1px solid rgba(216,173,92,.42);border-radius:13px;background:linear-gradient(145deg,rgba(216,173,92,.13),rgba(255,255,255,.015));box-shadow:inset 0 0 18px rgba(216,173,92,.05)}
