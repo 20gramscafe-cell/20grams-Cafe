@@ -431,3 +431,5 @@ body>.developer-footer .developer-contacts a{flex:1 1 170px;width:auto;max-width
 }
 @media(max-height:520px) and (orientation:landscape){.modal{align-items:start;overflow-y:auto}.modal-card,.success-card,.orders-card{max-height:none;margin:auto}.hero{min-height:360px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+.brand-logo-image{display:block;width:62px;height:68px;object-fit:contain;flex:0 0 auto}.brand-lockup .brand-logo-image{width:58px;height:64px}.footer-logo{width:78px;height:92px;margin:0 auto 8px}.admin-logo{width:76px;height:88px}.login-logo{width:112px;height:132px;margin:0 auto 14px}.side-brand .brand-lockup small{display:none}@media(max-width:680px){.brand-lockup .brand-logo-image{width:48px;height:54px}.footer-logo{width:70px;height:82px}}
