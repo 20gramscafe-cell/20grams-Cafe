@@ -46,7 +46,7 @@ const db={
 const state={settings:null,categories:[],products:[],groups:[],modifiers:[],links:[],category:null,cart:[],trackingToken:null,trackingTimer:null,trackingTokens:[],myOrdersSignature:null,notificationTimer:null,knownStatuses:{}};
 function requestCustomerNotifications(){if(!("Notification" in window))return Promise.resolve("unsupported");return Notification.permission==="granted"?Promise.resolve("granted"):Notification.requestPermission().catch(()=>Notification.permission)}
 function playCustomerAlert(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();[880,660,880].forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+i*.22;osc.type="sine";osc.frequency.value=hz;gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(.14,start+.025);gain.gain.exponentialRampToValueAtTime(.001,start+.18);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+.19);osc.onended=()=>{if(i===2)ctx.close()}})}catch(e){}}
-function notifyCustomerReady(order){const number=order.order_number||"—";toast("🔔 طلبك #"+number+" جاهز للاستلام!");playCustomerAlert();try{if("Notification" in window&&Notification.permission==="granted"){const n=new Notification("20grams Cafe — طلبك جاهز ☕",{body:"طلبك رقم #"+number+" جاهز للاستلام. بالهنا والشفا!",tag:"20grams-ready-"+(order.id||number),renotify:false});n.onclick=()=>{window.focus();n.close()}}}catch(e){console.warn("Customer notification unavailable",e)}}
+function notifyCustomerReady(order){const number=order.order_number||"—";toast("🔔 طلبك #"+number+" جاهز للاستلام!");playCustomerAlert();try{if("Notification" in window&&Notification.permission==="granted"){const n=new Notification("TIBA — طلبك جاهز ☕",{body:"طلبك رقم #"+number+" جاهز للاستلام. بالهنا والشفا!",tag:"20grams-ready-"+(order.id||number),renotify:false});n.onclick=()=>{window.focus();n.close()}}}catch(e){console.warn("Customer notification unavailable",e)}}
 async function monitorCustomerOrders(initial=false){if(!state.trackingTokens.length){renderTrackingBadge(0);updateCountdownDisplays();return}const rows=await Promise.all(state.trackingTokens.map(async entry=>({entry,order:await fetchTrackedOrder(entry)})));const valid=rows.filter(item=>item.order);renderTrackingBadge(valid.length);for(const item of valid){const o=item.order;const key=String(o.id||item.entry.token);const previous=state.knownStatuses[key];if(previous===undefined){state.knownStatuses[key]=o.status;continue}if(previous!=="ready"&&o.status==="ready")notifyCustomerReady(o);state.knownStatuses[key]=o.status}updateCountdownDisplays()}
 function startCustomerOrderMonitor(){if(state.notificationTimer)clearInterval(state.notificationTimer);monitorCustomerOrders(true);state.notificationTimer=setInterval(()=>monitorCustomerOrders(false),1000)}
 
@@ -97,19 +97,19 @@ async function loadQuery(label,query){
    query,
    new Promise(function(resolve){setTimeout(function(){resolve({data:null,error:{message:"انتهت مهلة تحميل "+label}})},10000)})
   ]);
-  if(result.error)console.error("20grams Cafe load failure:",label,result.error);
+  if(result.error)console.error("TIBA load failure:",label,result.error);
   return {label:label,data:result.data,error:result.error||null};
- }catch(error){console.error("20grams Cafe load exception:",label,error);return {label:label,data:null,error:error}}
+ }catch(error){console.error("TIBA load exception:",label,error);return {label:label,data:null,error:error}}
 }
 async function init(){
  loadTrackingTokens();renderTrackingBadge();
   const menuRequest=db.functions.invoke("customer-gateway",{body:{action:"get_menu"}}).then(r=>r.error?{data:null,error:r.error}:{data:r.data||null,error:null});
  const menuResult=await loadQuery("المنيو",menuRequest);
- state.settings=menuResult.data?.settings||{tax_percent:14,service_percent:8,cafe_name:"20grams Cafe"};
+ state.settings=menuResult.data?.settings||{tax_percent:14,service_percent:8,cafe_name:"TIBA"};
  state.categories=menuResult.data?.categories||[];state.products=menuResult.data?.products||[];state.groups=menuResult.data?.groups||[];state.modifiers=menuResult.data?.modifiers||[];state.links=menuResult.data?.links||[];
  $("#taxRate").textContent=state.settings.tax_percent;$("#serviceRate").textContent=state.settings.service_percent;
  renderCategories();renderProducts();updateCart();
- if(menuResult.error){console.error("20grams Cafe data loading failures:",[menuResult]);toast("تعذر تحميل المنيو بالكامل؛ حاول تحديث الصفحة.");}
+ if(menuResult.error){console.error("TIBA data loading failures:",[menuResult]);toast("تعذر تحميل المنيو بالكامل؛ حاول تحديث الصفحة.");}
 }
 function renderCategories(){
  let html='<button class="chip '+(!state.category?"active":"")+'" data-cat="">الكل</button>';
@@ -128,7 +128,7 @@ function renderProducts(){
     <div class="product-img" style="background-image:url('${image}')"></div>
     <div class="product-body">
      <h3>${esc(p.name)}</h3>
-     <p>${esc(p.description||"اختيار فاخر من 20grams Cafe.")}</p>
+     <p>${esc(p.description||"اختيار فاخر من TIBA.")}</p>
      <div class="price-row"><span class="price">${discounted?`<del class="customer-old-price">${money(p.price)}</del><strong class="customer-sale-price">${money(shownPrice)}</strong>`:money(shownPrice)}${p.price_unit==="kg"?" / كجم":""}</span><button class="add" data-product="${p.id}">+</button></div>
     </div>
    </article>`;
@@ -143,7 +143,7 @@ function openProduct(id){
  const groupsHtml=groups.map(function(g){const opts=state.modifiers.filter(function(m){return m.group_id===g.id && m.active!==false}).map(function(m){return '<button type="button" class="mod-option" data-group="'+g.id+'" data-mod="'+m.id+'" data-min="'+Number(g.min_select||0)+'">'+esc(m.name)+' · '+money(basePrice+Number(m.price_delta||0))+(p.price_unit==="kg"?" / كجم":"")+"</button>"}).join("");return '<div class="mod-group"><div class="mod-head"><b>'+esc(g.name)+'</b><small>'+(Number(g.min_select||0)>0?"إجباري":"اختياري")+(g.max_select===1?" · اختيار واحد":" · اختيارات")+'</small></div><div class="mod-options">'+opts+"</div></div>"}).join("");
  const qtyHtml='<div class="product-qty"><span>'+(p.price_unit==="kg"?"الوزن بالكيلو":"الكمية")+'</span><div class="qty"><button type="button" id="productQtyMinus">−</button><b id="productQty">'+(p.price_unit==="kg"?"0.1":"1")+'</b><button type="button" id="productQtyPlus">+</button></div></div>';
  const noteHtml=p.notes_enabled?'<label class="product-note"><span>ملاحظات على المنتج (اختياري)</span><textarea id="productNote" maxlength="500" placeholder="مثلاً: بدون سكر، سخن، ..."></textarea></label>':"";
- $("#productModalBody").innerHTML='<div class="modal-product-img" style="background-image:url(\''+imgUrl(p).replace(/\\x27/g,"%27")+'\')"></div><span class="eyebrow">20grams Cafe SELECTION</span><h2>'+esc(p.name)+'</h2><p>'+esc(p.description||"اختيار فاخر من 20grams Cafe.")+'</p>'+groupsHtml+qtyHtml+noteHtml+'<button class="primary-btn" id="addConfigured">إضافة للسلة · '+money(basePrice)+"</button>";
+ $("#productModalBody").innerHTML='<div class="modal-product-img" style="background-image:url(\''+imgUrl(p).replace(/\\x27/g,"%27")+'\')"></div><span class="eyebrow">TIBA SELECTION</span><h2>'+esc(p.name)+'</h2><p>'+esc(p.description||"اختيار فاخر من TIBA.")+'</p>'+groupsHtml+qtyHtml+noteHtml+'<button class="primary-btn" id="addConfigured">إضافة للسلة · '+money(basePrice)+"</button>";
  function refreshConfiguredPrice(){const selected=[...document.querySelectorAll(".mod-option.selected")].map(function(x){return state.modifiers.find(function(m){return m.id===x.dataset.mod})}).filter(Boolean);const total=basePrice+selected.reduce(function(s,m){return s+Number(m.price_delta||0)},0);const addButton=$("#addConfigured");if(addButton)addButton.textContent="إضافة للسلة · "+money(total)+(p.price_unit==="kg"?" / كجم":"")}document.querySelectorAll(".mod-option").forEach(function(btn){btn.onclick=function(){const g=state.groups.find(function(x){return x.id===btn.dataset.group});if(g.max_select===1)document.querySelectorAll('[data-group="'+g.id+'"]').forEach(function(x){x.classList.remove("selected")});btn.classList.toggle("selected");refreshConfiguredPrice()}});
  let qty=p.price_unit==="kg"?0.1:1;const qtyStep=p.price_unit==="kg"?0.1:1;$("#productQtyMinus").onclick=function(){qty=Math.max(qtyStep,Math.round((qty-qtyStep)*10)/10);$("#productQty").textContent=Number(qty.toFixed(1))};$("#productQtyPlus").onclick=function(){qty=Math.min(50,Math.round((qty+qtyStep)*10)/10);$("#productQty").textContent=Number(qty.toFixed(1))};
  $("#addConfigured").onclick=function(){const selected=[...document.querySelectorAll(".mod-option.selected")].map(function(x){return state.modifiers.find(function(m){return m.id===x.dataset.mod})}).filter(Boolean);const requiredGroups=groups.filter(function(g){return Number(g.min_select||0)>0});const missing=requiredGroups.some(function(g){return !selected.some(function(m){return m.group_id===g.id})});if(missing){toast("اختار حجم العبوة الأول");return}const total=basePrice+selected.reduce(function(s,m){return s+Number(m.price_delta||0)},0);state.cart.push({key:(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random()),product:p,qty:qty,mods:selected,unit:total,note:p.notes_enabled?(($("#productNote").value||"").trim()):""});updateCart();closeModal("productModal");toast("تمت الإضافة إلى السلة")};
@@ -240,4 +240,4 @@ async function sendOrder(){
  if(state.trackingTimer)clearInterval(state.trackingTimer);
  state.trackingTimer=setInterval(refreshCustomerOrder,4000);
 }
-$("#cartBtn").onclick=openCart;$("#closeCart").onclick=closeCart;$("#drawerBackdrop").onclick=closeCart;$("#sendOrder").onclick=sendOrder;function dismissOrderReceipt(){closeModal("successModal");state.trackingToken=null;if(state.trackingTimer)clearInterval(state.trackingTimer);state.trackingTimer=null;}$("#newOrder").onclick=dismissOrderReceipt;const doneOrderButton=$("#doneOrder");if(doneOrderButton)doneOrderButton.onclick=dismissOrderReceipt;$("#ordersBtn").onclick=openMyOrders;$("#closeMyOrders").onclick=function(){closeModal("myOrdersModal");if(state.trackingTimer)clearInterval(state.trackingTimer);state.trackingTimer=null;};$("#closeProduct").onclick=function(){closeModal("productModal")};init().then(startCustomerOrderMonitor).catch(function(error){console.error('20grams Cafe initialization failed:',error);toast('تعذر تشغيل الصفحة بالكامل؛ حاول تحديث الصفحة.');});
+$("#cartBtn").onclick=openCart;$("#closeCart").onclick=closeCart;$("#drawerBackdrop").onclick=closeCart;$("#sendOrder").onclick=sendOrder;function dismissOrderReceipt(){closeModal("successModal");state.trackingToken=null;if(state.trackingTimer)clearInterval(state.trackingTimer);state.trackingTimer=null;}$("#newOrder").onclick=dismissOrderReceipt;const doneOrderButton=$("#doneOrder");if(doneOrderButton)doneOrderButton.onclick=dismissOrderReceipt;$("#ordersBtn").onclick=openMyOrders;$("#closeMyOrders").onclick=function(){closeModal("myOrdersModal");if(state.trackingTimer)clearInterval(state.trackingTimer);state.trackingTimer=null;};$("#closeProduct").onclick=function(){closeModal("productModal")};init().then(startCustomerOrderMonitor).catch(function(error){console.error('TIBA initialization failed:',error);toast('تعذر تشغيل الصفحة بالكامل؛ حاول تحديث الصفحة.');});
