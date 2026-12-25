@@ -918,3 +918,49 @@ body>.developer-footer .developer-contacts a{
   font-weight:700!important;
   flex:none!important;
 }
+
+
+/* Mobile-only: isolate the delete control from the quantity row and give it a stable box. */
+@media(max-width:600px){
+  .cart-item{display:block!important;width:100%!important;min-width:0!important;overflow:visible!important}
+  .cart-item-actions{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:9px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin-top:12px!important;
+    direction:rtl!important;
+  }
+  .cart-item-actions .qty{
+    order:0!important;
+    display:flex!important;
+    align-self:flex-start!important;
+    width:auto!important;
+    max-width:100%!important;
+    margin:0!important;
+  }
+  .cart-item-actions .cart-item-remove{
+    order:1!important;
+    display:grid!important;
+    place-items:center!important;
+    align-self:stretch!important;
+    width:100%!important;
+    min-width:100%!important;
+    max-width:100%!important;
+    height:42px!important;
+    min-height:42px!important;
+    margin:0!important;
+    padding:0 12px!important;
+    box-sizing:border-box!important;
+    direction:rtl!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    font-size:14px!important;
+    line-height:1!important;
+    transform:none!important;
+  }
+}
