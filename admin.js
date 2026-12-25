@@ -365,7 +365,7 @@ async function reportsView(silent=false){
    workbook.subject="تقرير الطلبات";
    workbook.title="TIBA Reports";
    workbook.created=new Date();
-   const sheet=workbook.addWorksheet("تقرير الطلبات",{properties:{tabColor:{argb:"FFE58B55"}},views:[{rightToLeft:true}]});
+   const sheet=workbook.addWorksheet("تقرير الطلبات",{properties:{tabColor:{argb:"FFE58B55"}},views:[{rightToLeft:true,state:"frozen",ySplit:5}]});
    sheet.columns=[{width:17},{width:20},{width:30},{width:24},{width:19}];
    sheet.mergeCells("A1:E1");
    const title=sheet.getCell("A1");title.value="TIBA PATISSERIE";title.font={name:"Cairo",size:20,bold:true,color:{argb:"FFFFFFFF"}};title.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF29483D"}};title.alignment={horizontal:"center",vertical:"middle"};
@@ -379,19 +379,16 @@ async function reportsView(silent=false){
    sheet.getRow(3).height=25;
    sheet.addRow([]);
    const exportRows=rows.map(o=>[dateKey(o.created_at),String(o.order_number||""),String(o.customer_name||"—"),label(o.status),Number(o.total||0)]);
-   const headers=["التاريخ","رقم الطلب","العميل","الحالة","الإجمالي (جنيه)"];
-   const header=sheet.getRow(5);
-   headers.forEach((value,index)=>{header.getCell(index+1).value=value});
-   header.height=30;
-   header.eachCell(cell=>{cell.font={name:"Arial",size:11,bold:true,color:{argb:"FFFFFFFF"}};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFB9683E"}};cell.alignment={horizontal:"center",vertical:"middle"};cell.border={top:{style:"thin",color:{argb:"FFD8B49D"}},bottom:{style:"medium",color:{argb:"FF29483D"}},left:{style:"thin",color:{argb:"FFE5D7CC"}},right:{style:"thin",color:{argb:"FFE5D7CC"}}}});
-   exportRows.forEach((values,index)=>{
-    const row=sheet.getRow(index+6);row.values=[...values];row.height=24;
-    row.eachCell(cell=>{cell.font={name:"Arial",size:10,color:{argb:"FF303030"}};cell.alignment={vertical:"middle",horizontal:cell.col===5?"center":"right"};cell.border={bottom:{style:"thin",color:{argb:"FFE7DED7"}}}});
+   sheet.addTable({name:"TibaOrdersReport",ref:"A5",headerRow:true,totalsRow:false,style:{theme:"TableStyleMedium2",showRowStripes:true,showColumnStripes:false},columns:[{name:"التاريخ"},{name:"رقم الطلب"},{name:"العميل"},{name:"الحالة"},{name:"الإجمالي (جنيه)"}],rows:exportRows});
+   const header=sheet.getRow(5);header.height=30;
+   header.eachCell(cell=>{cell.font={name:"Cairo",size:11,bold:true,color:{argb:"FFFFFFFF"}};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFB9683E"}};cell.alignment={horizontal:"center",vertical:"middle"};cell.border={top:{style:"thin",color:{argb:"FFD8B49D"}},bottom:{style:"medium",color:{argb:"FF29483D"}},left:{style:"thin",color:{argb:"FFE5D7CC"}},right:{style:"thin",color:{argb:"FFE5D7CC"}}}});
+   for(let rowIndex=6;rowIndex<6+exportRows.length;rowIndex++){
+    const row=sheet.getRow(rowIndex);row.height=24;
+    row.eachCell(cell=>{cell.font={name:"Cairo",size:10,color:{argb:"FF303030"}};cell.alignment={vertical:"middle",horizontal:cell.col===5?"center":"right"};cell.border={bottom:{style:"hair",color:{argb:"FFE7DED7"}}}});
     row.getCell(5).numFmt='#,##0.00 "جنيه"';
     row.getCell(2).alignment={horizontal:"center",vertical:"middle"};
     row.getCell(1).alignment={horizontal:"center",vertical:"middle"};
-    if(index%2===1)row.eachCell(cell=>{cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF8F3"}}});
-   });
+   }
    sheet.autoFilter={from:"A5",to:"E"+Math.max(5,5+exportRows.length)};
    sheet.pageSetup={orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
    sheet.pageSetup.margins={left:0.25,right:0.25,top:0.5,bottom:0.5,header:0.2,footer:0.2};
