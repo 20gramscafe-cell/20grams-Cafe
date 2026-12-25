@@ -62,7 +62,7 @@ function countdownText(value,status=""){
  const remaining=new Date(value).getTime()-Date.now();
  if(!Number.isFinite(remaining))return "لم يتم تحديده";
  if(remaining<=0)return "الوقت المتوقع انتهى";
- const total=Math.ceil(remaining/1000),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;
+ const total=Math.floor(remaining/1000),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;
  return hours>0?hours+" س "+String(minutes).padStart(2,"0")+" د "+String(seconds).padStart(2,"0")+" ث":minutes+" د "+String(seconds).padStart(2,"0")+" ث";
 }
 function updateCountdownDisplays(){
