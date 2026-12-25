@@ -646,19 +646,37 @@ footer:not(.developer-footer){background:rgba(255,255,255,.72)!important;border-
 @media(max-width:420px){.detail-main-image{height:300px}.detail-thumb{width:65px;height:65px;flex-basis:65px}.detail-add{font-size:13px;padding:13px 9px}}
 
 
-/* TIBA peach-ivory background — visibly warm orange blended into white */
-html,body{
-  background:#ffeadb!important;
+/* TIBA responsive peach-ivory theme: consistent on desktop and mobile */
+html{
+  min-height:100%;
+  background:#ffede2!important;
 }
 body{
-  background:
-    radial-gradient(ellipse at 8% 12%,rgba(239,137,65,.48) 0%,rgba(239,137,65,0) 46%),
-    radial-gradient(ellipse at 92% 38%,rgba(230,126,55,.38) 0%,rgba(230,126,55,0) 48%),
-    linear-gradient(145deg,#ffeadb 0%,#fff0e4 48%,#ffebdc 100%)!important;
+  min-height:100vh;
+  background-color:#ffede2!important;
+  background-image:linear-gradient(125deg,#ffe9d9 0%,#fff0e5 34%,#ffebde 68%,#fff2e9 100%)!important;
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
   background-attachment:fixed!important;
   color:#59463d!important;
 }
-body #app,body main,.menu-section,.product-detail-page{
+body>main,body #app,.menu-section,.product-detail-page{
   background:transparent!important;
 }
-.product-detail-wrap{background:rgba(255,247,239,.82)!important}
+.product-detail-wrap{
+  background:rgba(255,247,239,.84)!important;
+}
+@media (max-width: 768px){
+  html,body{background-color:#ffede2!important}
+  body{
+    min-height:100dvh;
+    background-image:linear-gradient(155deg,#ffe8d7 0%,#fff0e5 52%,#ffebdc 100%)!important;
+    background-attachment:scroll!important;
+  }
+}
+@media (min-width: 769px){
+  body{
+    background-image:linear-gradient(115deg,#ffe8d7 0%,#fff0e5 38%,#ffe9da 72%,#fff1e7 100%)!important;
+    background-attachment:fixed!important;
+  }
+}
