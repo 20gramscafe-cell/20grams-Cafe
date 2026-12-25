@@ -450,3 +450,93 @@ body{
       linear-gradient(150deg,#ffd9bf 0%,#ffe7d7 55%,#fff0e5 100%)!important;
   }
 }
+
+
+/* TIBA responsive polish pass — administration across desktop, tablet and mobile */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;overflow-x:clip}
+body{width:100%;min-width:320px;overflow-x:clip}
+.app,.dashboard,#view{min-width:0;max-width:100%}
+.dashboard{min-height:100dvh}
+.dash-head,.staff,.toolbar,.accounting-period,.report-toolbar{min-width:0;max-width:100%}
+.dash-head{gap:18px;align-items:center}
+.staff{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
+.staff>*{max-width:100%}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat,.order-card,.form-card,.report-card,.report-chart-card,.table-wrap{min-width:0;max-width:100%}
+.order-card{overflow-wrap:anywhere}
+.order-top,.status-row,.order-meta{min-width:0;flex-wrap:wrap;gap:9px}
+.status-row>*{min-width:0;max-width:100%}
+.toolbar{flex-wrap:wrap;align-items:center;gap:10px}
+.toolbar>*{min-width:0;max-width:100%}
+.toolbar input{flex:1 1 220px}
+.form-card{width:100%}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid>*{min-width:0}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%;min-width:0;max-width:100%}
+.table-wrap{width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.data-table{min-width:640px}
+.report-grid,.report-stats,.report-toolbar,.report-toolbar>div{min-width:0;max-width:100%}
+.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.report-toolbar{flex-wrap:wrap;gap:10px}
+.report-toolbar>div{display:flex;flex-wrap:wrap;gap:9px}
+.report-toolbar input,.report-toolbar select{min-width:0;max-width:100%}
+.report-line-wrap,.report-bars{max-width:100%;overscroll-behavior-x:contain}
+.developer-footer{position:static!important;left:auto!important;right:auto!important;transform:none!important;margin:26px auto 20px!important;max-width:calc(100% - 32px)}
+.sidebar{z-index:45}
+@media(min-width:1101px){
+ .sidebar{width:260px}
+ .dashboard{margin-right:260px;width:calc(100% - 260px);padding:clamp(24px,3vw,44px) clamp(24px,3.5vw,58px)}
+}
+@media(max-width:1100px) and (min-width:761px){
+ .sidebar{width:218px;padding:22px 13px}
+ .sidebar nav button{padding:11px 9px;font-size:13px}
+ .dashboard{margin-right:218px;width:calc(100% - 218px);padding:24px 22px}
+ .dash-head{align-items:flex-start;flex-wrap:wrap}
+ .staff{justify-content:flex-start}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-grid{grid-template-columns:1fr}
+ .developer-footer{width:min(560px,calc(100% - 36px))}
+}
+@media(max-width:760px){
+ .app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ .sidebar{padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
+ .sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .sidebar nav button{min-height:54px;padding:5px 1px;font-size:clamp(9px,2.5vw,11px);line-height:1.2;overflow-wrap:anywhere}
+ .dashboard{width:100%;margin:0;padding:18px 14px 24px}
+ .dash-head{align-items:flex-start;flex-wrap:wrap;gap:12px}
+ .staff{width:100%;justify-content:flex-start;align-items:center}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .form-card{padding:clamp(13px,3vw,19px)}
+ .toolbar{align-items:stretch}
+ .toolbar>*{flex:1 1 100%;width:100%}
+ .toolbar input{flex-basis:100%}
+ .report-grid{grid-template-columns:minmax(0,1fr)}
+ .report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-toolbar{align-items:stretch}
+ .report-toolbar>div{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-toolbar>div>*{min-width:0;width:100%}
+ .report-toolbar>div .primary-btn{grid-column:1/-1}
+ .developer-footer{width:calc(100% - 28px);margin:22px auto calc(94px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:420px){
+ .dashboard{padding-inline:10px}
+ .dash-head h2{font-size:27px}
+ .staff{gap:6px}
+ .staff .btn-small,.staff .logout-btn{flex:1 1 auto;font-size:11px;padding:8px 7px}
+ .stat{padding:11px}
+ .stat b{font-size:clamp(18px,5.5vw,22px)}
+ .order-card{padding:12px}
+ .status-row>*{flex:1 1 125px}
+ .report-stats{gap:7px}
+ .report-toolbar>div{grid-template-columns:minmax(0,1fr)}
+ .report-toolbar>div .primary-btn{grid-column:auto}
+ .developer-footer .developer-contacts a{flex:1 1 125px}
+}
+@media(max-width:350px){
+ .sidebar nav button{font-size:8px}
+ .sidebar nav button::first-letter{font-size:15px}
+ .stats{gap:6px}
+ .stat small{font-size:9px}
+}
