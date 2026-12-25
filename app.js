@@ -76,14 +76,14 @@ async function renderMyOrders(){
  const box=$("#myOrdersList");if(!box)return;
  const rows=await Promise.all(state.trackingTokens.map(fetchTrackedOrder));
  const valid=rows.map(function(o,n){return {order:o,entry:state.trackingTokens[n]}}).filter(function(x){return x.order});
- const signature=JSON.stringify(valid.map(function(x){const o=x.order;return {token:x.entry.token,order_number:o.order_number||x.entry.order_number||"----",status:o.status,created_at:o.created_at,estimated_ready_at:o.estimated_ready_at||null}}));
+ const signature=JSON.stringify(valid.map(function(x){const o=x.order;return {token:x.entry.token,order_number:o.order_number||x.entry.order_number||"----",status:o.status,created_at:o.created_at,estimated_ready_at:o.estimated_ready_at||null,pickup_at:o.pickup_at||null}}));
  if(signature===state.myOrdersSignature)return;
  state.myOrdersSignature=signature;
  if(!valid.length){
   box.innerHTML='<div class="empty">مفيش طلبات محفوظة على الجهاز لحد دلوقتي.<br>بعد ما تعمل طلب هتلاقيه هنا تلقائيًا.</div>';
   return;
  }
- box.innerHTML=valid.map(function(x){const o=x.order;return '<article class="tracked-order"><div class="tracked-order-head"><strong>#'+esc(o.order_number||x.entry.order_number||"----")+'</strong><span>تيك أواي</span></div><div class="tracked-status">'+esc(statusLabel(o.status))+'</div><div class="tracked-meta"><span>وقت الطلب<br><b>'+new Date(o.created_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"})+'</b></span><span>الوقت المتبقي<br><b data-countdown="'+esc(o.estimated_ready_at||"")+'" data-countdown-status="'+esc(o.status||"")+'">'+countdownText(o.estimated_ready_at,o.status)+'</b></span></div><button class="track-open" data-token="'+esc(x.entry.token)+'">متابعة الطلب</button></article>'}).join("");
+ box.innerHTML=valid.map(function(x){const o=x.order;return '<article class="tracked-order"><div class="tracked-order-head"><strong>#'+esc(o.order_number||x.entry.order_number||"----")+'</strong><span>تيك أواي</span></div><div class="tracked-status">'+esc(statusLabel(o.status))+'</div>'+trackingTimeline(o.status)+'<div class="tracked-meta"><span>موعد الاستلام<br><b>'+(o.pickup_at?new Date(o.pickup_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}):"في أقرب وقت")+'</b></span><span>الوقت المتوقع<br><b data-countdown="'+esc(o.estimated_ready_at||"")+'" data-countdown-status="'+esc(o.status||"")+'">'+countdownText(o.estimated_ready_at,o.status)+'</b></span></div><button class="track-open" data-token="'+esc(x.entry.token)+'">متابعة الطلب</button></article>'}).join("");
  box.querySelectorAll("[data-token]").forEach(function(b){b.onclick=function(){state.trackingToken=b.dataset.token;closeModal("myOrdersModal");$("#customerInvoice").innerHTML="";$("#successModal").classList.remove("hidden");refreshCustomerOrder();if(state.trackingTimer)clearInterval(state.trackingTimer);state.trackingTimer=setInterval(refreshCustomerOrder,1000)}});
 }
 async function refreshMyOrders(){if(!$("#myOrdersModal")||$("#myOrdersModal").classList.contains("hidden"))return;await renderMyOrders()}
@@ -104,7 +104,7 @@ async function loadQuery(label,query){
  }catch(error){console.error("TIBA load exception:",label,error);return {label:label,data:null,error:error}}
 }
 async function init(){
- loadTrackingTokens();renderTrackingBadge();
+ loadTrackingTokens();renderTrackingBadge();initializePickupFields();
   const menuRequest=db.functions.invoke("customer-gateway",{body:{action:"get_menu"}}).then(r=>r.error?{data:null,error:r.error}:{data:r.data||null,error:null});
  const menuResult=await loadQuery("المنيو",menuRequest);
  state.settings=menuResult.data?.settings||{tax_percent:14,service_percent:8,cafe_name:"TIBA"};
@@ -198,7 +198,37 @@ function updateCart(){
 function changeQty(key,d){const i=state.cart.find(function(x){return x.key===key});if(!i)return;const step=i.product.price_unit==="kg"?0.1:1;i.qty=Math.round((i.qty+d*step)*10)/10;if(i.qty<step)i.qty=step;updateCart()}
 function openCart(){$("#cartDrawer").classList.add("open");$("#drawerBackdrop").classList.add("show")}
 function closeCart(){$("#cartDrawer").classList.remove("open");$("#drawerBackdrop").classList.remove("show")}
-function statusLabel(s){return({new:"جديد — وصل للكاشير",confirmed:"تم تأكيد الطلب",preparing:"جاري التحضير",ready:"الطلب جاهز",on_the_way:"طلبك في الطريق إليك 🚚",served:"تم التقديم",completed:"مكتمل",cancelled:"تم إلغاء الطلب"})[s]||s}
+function statusLabel(s){return({new:"تم استلام الطلب",confirmed:"تم تأكيد الطلب",preparing:"جاري التحضير",ready:"الطلب جاهز للاستلام",on_the_way:"طلبك في الطريق إليك 🚚",served:"تم التقديم",completed:"تم استلام الطلب",cancelled:"تم إلغاء الطلب"})[s]||s}
+function trackingTimeline(status){
+ const steps=[["new","تم استلام الطلب","✓"],["confirmed","تم التأكيد","✓"],["preparing","قيد التحضير","♨"],["ready","جاهز للاستلام","★"],["on_the_way","في الطريق","➜"],["completed","تم الاستلام","✓"]];
+ if(status==="cancelled")return '<div class="tracking-cancelled">✕ تم إلغاء الطلب</div>';
+ const rank={new:0,confirmed:1,preparing:2,ready:3,on_the_way:4,served:3,completed:5};
+ const current=rank[status]??0;
+ return '<div class="tracking-timeline" aria-label="مراحل الطلب">'+steps.map((step,i)=>'<div class="tracking-step '+(i<current?'done':i===current?'current':'')+'"><span class="tracking-dot">'+(i<=current?step[2]:String(i+1))+'</span><small>'+step[1]+'</small></div>').join("")+'</div>';
+}
+function initializePickupFields(){
+ const mode=$("#pickupMode"),wrap=$("#pickupSchedule"),date=$("#pickupDate"),time=$("#pickupTime");
+ if(!mode||!date||!time)return;
+ const now=new Date(),pad=n=>String(n).padStart(2,"0");
+ const today=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+ const next=new Date(now.getTime()+30*60000);next.setMinutes(Math.ceil(next.getMinutes()/15)*15,0,0);
+ const nextDate=next.getFullYear()+"-"+pad(next.getMonth()+1)+"-"+pad(next.getDate());
+ date.min=today;date.value=nextDate;
+ time.value=pad(next.getHours())+":"+pad(next.getMinutes());
+ time.min=nextDate===today?pad(now.getHours())+":"+pad(now.getMinutes()):"00:00";
+ date.onchange=()=>{time.min=date.value===today?pad(new Date().getHours())+":"+pad(new Date().getMinutes()):"00:00"};
+ mode.onchange=()=>{const scheduled=mode.value==="scheduled";wrap.classList.toggle("hidden",!scheduled);date.required=scheduled;time.required=scheduled};
+ mode.onchange();
+}
+function selectedPickupAt(){
+ if($("#pickupMode")?.value!=="scheduled")return null;
+ const date=$("#pickupDate").value,time=$("#pickupTime").value;
+ if(!date||!time)throw new Error("اختار تاريخ ووقت الاستلام.");
+ const value=new Date(date+"T"+time);
+ if(!Number.isFinite(value.getTime())||value.getTime()<Date.now()+15*60000)throw new Error("موعد الاستلام يجب أن يكون بعد 15 دقيقة على الأقل.");
+ if(value.getTime()>Date.now()+30*24*60*60000)throw new Error("يمكن تحديد موعد الاستلام خلال 30 يومًا فقط.");
+ return value.toISOString();
+}
 function renderCustomerInvoice(order, cartItems){
  const box=$("#customerInvoice"); if(!box)return;
  const items=Array.isArray(cartItems)?cartItems:[];
@@ -214,11 +244,12 @@ function renderCustomerInvoice(order, cartItems){
   return '<div class="customer-invoice-item"><div><b>'+esc(i.product.name)+'</b><small>'+(i.product.price_unit==="kg"?Number(i.qty||0).toFixed(1)+" كجم":Number(i.qty||1)+" ×")+' × '+money(i.unit)+'</small>'+mods+note+'</div><strong>'+money(Number(i.unit)*Number(i.qty||1))+'</strong></div>';
  }).join("");
  const orderNumber=esc(order?.order_number||"----");
+ const pickupMeta=order?.pickup_at?'<span>📦 موعد الاستلام <b>'+new Date(order.pickup_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+'</b></span>':"";
  const orderDate=order?.created_at?new Date(order.created_at).toLocaleDateString("ar-EG"):"—";
  const orderTime=order?.created_at?new Date(order.created_at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"—";
- box.innerHTML='<div class="customer-invoice-title">🧾 تفاصيل الفاتورة</div><div class="customer-invoice-meta"><span>رقم الطلب <b>#'+orderNumber+'</b></span><span>📅 '+orderDate+'</span><span>🕐 '+orderTime+'</span></div>'+rows+'<div class="customer-invoice-totals"><div><span>المجموع الفرعي</span><b>'+money(subtotal)+'</b></div><div><span>الضريبة ('+taxPercent+'%)</span><b>'+money(tax)+'</b></div><div><span>الخدمة ('+servicePercent+'%)</span><b>'+money(service)+'</b></div><div class="customer-invoice-total"><span>الإجمالي</span><strong>'+money(total)+'</strong></div></div>';
+ box.innerHTML='<div class="customer-invoice-title">🧾 تفاصيل الفاتورة</div><div class="customer-invoice-meta"><span>رقم الطلب <b>#'+orderNumber+'</b></span><span>📅 '+orderDate+'</span><span>🕐 '+orderTime+'</span>'+pickupMeta+'</div>'+rows+'<div class="customer-invoice-totals"><div><span>المجموع الفرعي</span><b>'+money(subtotal)+'</b></div><div><span>الضريبة ('+taxPercent+'%)</span><b>'+money(tax)+'</b></div><div><span>الخدمة ('+servicePercent+'%)</span><b>'+money(service)+'</b></div><div class="customer-invoice-total"><span>الإجمالي</span><strong>'+money(total)+'</strong></div></div>';
 }
-async function refreshCustomerOrder(){if(!state.trackingToken)return;const r=await db.functions.invoke("customer-gateway",{body:{action:"get_order",token:state.trackingToken}});if(r.error||!r.data?.order)return;const o=r.data.order;const statusKey=String(o.id||state.trackingToken);const previousStatus=state.knownStatuses[statusKey];if(previousStatus!==undefined&&previousStatus!=="ready"&&o.status==="ready")notifyCustomerReady(o);if(previousStatus!==undefined&&previousStatus!=="on_the_way"&&o.status==="on_the_way")notifyCustomerOnWay(o);state.knownStatuses[statusKey]=o.status;$("#successNumber").textContent="#"+(o.order_number||"----");$("#customerStatus").textContent=statusLabel(o.status);$("#customerStaff").textContent=(o.assigned_staff_name||"لم يبدأ التجهيز بعد")+(o.assigned_at?" · "+new Date(o.assigned_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}):"");$("#customerCreated").textContent=new Date(o.created_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"});$("#customerEta").dataset.countdown=o.estimated_ready_at||"";$("#customerEta").dataset.countdownStatus=o.status||"";updateCountdownDisplays();if(o.status==="completed"||o.status==="cancelled"){clearInterval(state.trackingTimer);state.trackingTimer=null}}
+async function refreshCustomerOrder(){if(!state.trackingToken)return;const r=await db.functions.invoke("customer-gateway",{body:{action:"get_order",token:state.trackingToken}});if(r.error||!r.data?.order)return;const o=r.data.order;const statusKey=String(o.id||state.trackingToken);const previousStatus=state.knownStatuses[statusKey];if(previousStatus!==undefined&&previousStatus!=="ready"&&o.status==="ready")notifyCustomerReady(o);if(previousStatus!==undefined&&previousStatus!=="on_the_way"&&o.status==="on_the_way")notifyCustomerOnWay(o);state.knownStatuses[statusKey]=o.status;$("#successNumber").textContent="#"+(o.order_number||"----");$("#customerStatus").textContent=statusLabel(o.status);$("#customerStaff").textContent=(o.assigned_staff_name||"لم يبدأ التجهيز بعد")+(o.assigned_at?" · "+new Date(o.assigned_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}):"");$("#customerCreated").textContent=new Date(o.created_at).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"});$("#customerPickup").textContent=o.pickup_at?new Date(o.pickup_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"في أقرب وقت";$("#customerTrackingTimeline").innerHTML=trackingTimeline(o.status);$("#customerEta").dataset.countdown=o.estimated_ready_at||"";$("#customerEta").dataset.countdownStatus=o.status||"";updateCountdownDisplays();if(o.status==="completed"||o.status==="cancelled"){clearInterval(state.trackingTimer);state.trackingTimer=null}}
 function normalizeEgyptianPhone(value){
  const arabicDigits={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"};
  let phone=String(value||"").replace(/[٠-٩۰-۹]/g,ch=>arabicDigits[ch]).replace(/\s|[().-]/g,"");
@@ -238,8 +269,10 @@ async function sendOrder(){
  if(!customerPhone)return toast("اكتب رقم موبايل مصري صحيح: 01xxxxxxxxx");
  const btn=$("#sendOrder");btn.disabled=true;btn.textContent="جاري إرسال الطلب…";
 
+ let pickupAt;try{pickupAt=selectedPickupAt()}catch(error){btn.disabled=false;btn.textContent="إرسال الطلب →";return toast(error.message)}
  const payload={
   action:"create_order",
+  pickup_at:pickupAt,
   customer_name:customerName,
   customer_phone:customerPhone,
   customer_note:$("#orderNote").value.trim()||null,

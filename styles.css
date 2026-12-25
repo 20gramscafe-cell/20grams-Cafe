@@ -815,3 +815,24 @@ body>.developer-footer .developer-contacts a{
  body>.developer-footer .developer-contacts{flex-direction:column!important;align-items:stretch!important}
  body>.developer-footer .developer-contacts a{width:100%!important;flex:1 1 auto!important}
 }
+
+
+/* TIBA order tracking timeline and scheduled pickup */
+.pickup-label{display:block;margin:12px 0 6px;color:var(--gold2);font-size:13px;font-weight:800}
+.pickup-mode{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(216,173,92,.3);border-radius:12px;background:#211a14;color:#f7eee0;font:inherit}
+.pickup-schedule{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 12px;padding:12px;border:1px solid rgba(216,173,92,.22);border-radius:14px;background:rgba(216,173,92,.06)}
+.pickup-schedule label{grid-column:span 1;color:#d9c39e;font-size:12px;font-weight:700;align-self:end}
+.pickup-schedule input{width:100%;min-width:0;margin:0}
+.tracking-timeline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;direction:rtl;margin:14px 0 10px;padding:12px 8px;border:1px solid rgba(216,173,92,.18);border-radius:15px;background:rgba(216,173,92,.055)}
+.tracking-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center;color:#9d9183}
+.tracking-step:not(:last-child):after{content:"";position:absolute;top:13px;right:calc(50% + 17px);width:calc(100% - 28px);height:2px;background:rgba(255,255,255,.12)}
+.tracking-step.done:not(:last-child):after{background:#b98b48}
+.tracking-dot{position:relative;z-index:1;display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:#211a14;font-size:11px}
+.tracking-step.done .tracking-dot,.tracking-step.current .tracking-dot{border-color:#e7c77f;background:#e7c77f;color:#21170d;font-weight:900}
+.tracking-step.current small{color:#f2d99f;font-weight:900}
+.tracking-step small{font-size:9px;line-height:1.35;overflow-wrap:anywhere}
+.tracking-cancelled{margin:12px 0;padding:12px;border-radius:12px;background:rgba(180,55,55,.13);color:#efaaaa;font-weight:800}
+.customer-tracking-timeline{margin-top:12px}
+.tracked-order .tracking-timeline{margin:10px 0}
+.tracked-meta span{min-width:0}
+@media(max-width:540px){.pickup-schedule{grid-template-columns:1fr}.tracking-timeline{gap:2px;padding:10px 5px}.tracking-step small{font-size:8px}.tracking-step:not(:last-child):after{right:calc(50% + 14px);width:calc(100% - 22px)}.tracking-dot{width:24px;height:24px;font-size:10px}}

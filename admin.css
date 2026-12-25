@@ -575,3 +575,6 @@ body>.developer-footer .developer-contacts a{
  body>.developer-footer .developer-contacts{flex-direction:column!important;align-items:stretch!important}
  body>.developer-footer .developer-contacts a{width:100%!important;flex:1 1 auto!important}
 }
+
+/* Scheduled pickup details in admin order cards */
+.order-meta .pickup-order-time{color:#f0d69b;font-weight:800}
