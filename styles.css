@@ -846,3 +846,27 @@ body>.developer-footer .developer-contacts a{
 
 /* Clear cart item controls: quantity and delete stay grouped with their product. */
 .cart-item-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}.cart-item-actions .qty{display:flex;align-items:center;gap:9px;margin:0;direction:ltr}.cart-item-actions .qty b{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}.cart-item-actions .qty button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:10px;font-size:18px;line-height:1}.cart-item-actions .cart-item-remove{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid rgba(220,105,105,.28);border-radius:10px;background:rgba(220,105,105,.09);color:#e99a91;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.cart-item-actions .cart-item-remove:active{transform:scale(.97)}@media(max-width:420px){.cart-item-actions{gap:8px}.cart-item-actions .cart-item-remove{padding:0 10px;font-size:11px}}
+
+/* Fix delete button box clipping: reserve enough room for the full Arabic label. */
+.cart-item-actions .cart-item-remove{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:max-content!important;
+  min-width:104px!important;
+  max-width:none!important;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 16px!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  line-height:1.6!important;
+  font-size:13px!important;
+  letter-spacing:0!important;
+}
+.cart-item-actions{align-items:center!important;flex-wrap:nowrap!important}
+@media(max-width:360px){
+  .cart-item-actions .cart-item-remove{min-width:104px!important;padding:0 13px!important;font-size:12px!important}
+}
