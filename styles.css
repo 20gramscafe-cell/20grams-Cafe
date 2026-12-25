@@ -841,3 +841,5 @@ body>.developer-footer .developer-contacts a{
 .pickup-schedule.hidden{display:none!important}
 #sendOrder:disabled{background:linear-gradient(120deg,#51483f,#39312b)!important;color:#b8aca1!important;box-shadow:none!important;opacity:.72;cursor:not-allowed}
 #sendOrder.order-ready:not(:disabled){background:linear-gradient(120deg,#f2d18f,#bd8840)!important;color:#211608!important;opacity:1;cursor:pointer}
+/* Peach confirmation button */
+#sendOrder.order-ready:not(:disabled){background:linear-gradient(120deg,#f6c4b2 0%,#e9a18d 100%)!important;color:#633f35!important;box-shadow:0 8px 22px rgba(207,126,104,.22)!important}
