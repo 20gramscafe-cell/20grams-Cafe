@@ -646,16 +646,16 @@ footer:not(.developer-footer){background:rgba(255,255,255,.72)!important;border-
 @media(max-width:420px){.detail-main-image{height:300px}.detail-thumb{width:65px;height:65px;flex-basis:65px}.detail-add{font-size:13px;padding:13px 9px}}
 
 
-/* TIBA warm ivory page background — subtle orange blended into white */
+/* TIBA warm ivory background — a more noticeable orange tint blended with white */
 html,body{
-  background-color:#fffaf5!important;
+  background-color:#fff6ed!important;
 }
 body{
   background:
-    radial-gradient(ellipse at 8% 12%,rgba(246,190,143,.22) 0%,rgba(246,190,143,0) 38%),
-    radial-gradient(ellipse at 92% 38%,rgba(238,168,119,.15) 0%,rgba(238,168,119,0) 42%),
-    linear-gradient(145deg,#fffaf5 0%,#fff7ef 48%,#fffdfb 100%)!important;
+    radial-gradient(ellipse at 8% 12%,rgba(244,157,91,.34) 0%,rgba(244,157,91,0) 40%),
+    radial-gradient(ellipse at 92% 38%,rgba(235,143,76,.25) 0%,rgba(235,143,76,0) 44%),
+    linear-gradient(145deg,#fff5e9 0%,#fff2e5 48%,#fffaf5 100%)!important;
   color:#59463d!important;
 }
 .menu-section,.product-detail-page{background:transparent!important}
-.product-detail-wrap{background:rgba(255,253,250,.82)!important}
+.product-detail-wrap{background:rgba(255,251,246,.84)!important}
