@@ -352,10 +352,49 @@ async function reportsView(){
   catch(error){console.warn("Automatic report refresh failed",error)}
   finally{reportsRefreshBusy=false}
  },15000);
- $("#exportReports").onclick=()=>{
-  const csv=[["التاريخ","رقم الطلب","العميل","الحالة","الإجمالي"],...rows.map(o=>[dateKey(o.created_at),o.order_number||"",o.customer_name||"",label(o.status),Number(o.total||0)])];
-  const content="\uFEFF"+csv.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
-  const blob=new Blob([content],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="TIBA-reports-"+savedFrom+"-to-"+savedTo+".csv";a.click();URL.revokeObjectURL(url);
+ $("#exportReports").onclick=async()=>{
+  const button=$("#exportReports");
+  if(!window.ExcelJS){toast("مكتبة Excel لم تُحمّل. حدّث الصفحة وحاول مرة أخرى.");return}
+  button.disabled=true;button.textContent="جارٍ تجهيز ملف Excel…";
+  try{
+   const workbook=new ExcelJS.Workbook();
+   workbook.creator="TIBA Patisserie";
+   workbook.subject="تقرير الطلبات";
+   workbook.title="TIBA Reports";
+   workbook.created=new Date();
+   const sheet=workbook.addWorksheet("تقرير الطلبات",{properties:{tabColor:{argb:"FFE58B55"}},views:[{rightToLeft:true,state:"frozen",ySplit:5}]});
+   sheet.columns=[{width:17},{width:20},{width:30},{width:24},{width:19}];
+   sheet.mergeCells("A1:E1");
+   const title=sheet.getCell("A1");title.value="TIBA PATISSERIE";title.font={name:"Cairo",size:20,bold:true,color:{argb:"FFFFFFFF"}};title.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF29483D"}};title.alignment={horizontal:"center",vertical:"middle"};
+   sheet.getRow(1).height=38;
+   sheet.mergeCells("A2:E2");
+   const period=sheet.getCell("A2");period.value="تقرير الطلبات من "+savedFrom+" إلى "+savedTo;period.font={name:"Cairo",size:12,bold:true,color:{argb:"FF29483D"}};period.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFE8D8"}};period.alignment={horizontal:"center",vertical:"middle"};
+   sheet.getRow(2).height=27;
+   sheet.mergeCells("A3:E3");
+   const completedTotal=completed.reduce((sum,o)=>sum+Number(o.total||0),0);
+   const info=sheet.getCell("A3");info.value="عدد الطلبات: "+rows.length+"    |    الطلبات المكتملة: "+completed.length+"    |    مبيعات الطلبات المكتملة: "+completedTotal.toFixed(2)+" جنيه";info.font={name:"Cairo",size:11,color:{argb:"FF555555"}};info.alignment={horizontal:"center",vertical:"middle"};
+   sheet.getRow(3).height=25;
+   sheet.addRow([]);
+   const exportRows=rows.map(o=>[dateKey(o.created_at),String(o.order_number||""),String(o.customer_name||"—"),label(o.status),Number(o.total||0)]);
+   sheet.addTable({name:"TibaOrdersReport",ref:"A5",headerRow:true,totalsRow:false,style:{theme:"TableStyleMedium2",showRowStripes:true,showColumnStripes:false},columns:[{name:"التاريخ"},{name:"رقم الطلب"},{name:"العميل"},{name:"الحالة"},{name:"الإجمالي (جنيه)"}],rows:exportRows});
+   const header=sheet.getRow(5);header.height=30;
+   header.eachCell(cell=>{cell.font={name:"Cairo",size:11,bold:true,color:{argb:"FFFFFFFF"}};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFB9683E"}};cell.alignment={horizontal:"center",vertical:"middle"};cell.border={top:{style:"thin",color:{argb:"FFD8B49D"}},bottom:{style:"medium",color:{argb:"FF29483D"}},left:{style:"thin",color:{argb:"FFE5D7CC"}},right:{style:"thin",color:{argb:"FFE5D7CC"}}}});
+   for(let rowIndex=6;rowIndex<6+exportRows.length;rowIndex++){
+    const row=sheet.getRow(rowIndex);row.height=24;
+    row.eachCell(cell=>{cell.font={name:"Cairo",size:10,color:{argb:"FF303030"}};cell.alignment={vertical:"middle",horizontal:cell.col===5?"center":"right"};cell.border={bottom:{style:"hair",color:{argb:"FFE7DED7"}}}});
+    row.getCell(5).numFmt='#,##0.00 "جنيه"';
+    row.getCell(2).alignment={horizontal:"center",vertical:"middle"};
+    row.getCell(1).alignment={horizontal:"center",vertical:"middle"};
+   }
+   sheet.autoFilter={from:"A5",to:"E"+Math.max(5,5+exportRows.length)};
+   sheet.pageSetup={orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
+   sheet.pageSetup.margins={left:0.25,right:0.25,top:0.5,bottom:0.5,header:0.2,footer:0.2};
+   const buffer=await workbook.xlsx.writeBuffer();
+   const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="TIBA-Orders-Report-"+savedFrom+"-to-"+savedTo+".xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   toast("تم تجهيز تقرير Excel المنسق");
+  }catch(error){console.error("Excel export failed",error);toast("تعذر إنشاء ملف Excel: "+(error?.message||"خطأ غير معروف"))}
+  finally{button.disabled=false;button.textContent="تصدير Excel"}
  };
 }
 
