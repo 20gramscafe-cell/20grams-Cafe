@@ -281,7 +281,7 @@ async function reportsView(silent=false){
  const savedFrom=localStorage.getItem("20grams_reports_from")||defaultFrom;
  const savedTo=localStorage.getItem("20grams_reports_to")||cairoParts;
  const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
- if(!silent){$("#view").innerHTML='<div class="report-toolbar"><div><label>من <input type="date" id="reportFrom" value="'+savedFrom+'"></label><label>إلى <input type="date" id="reportTo" value="'+savedTo+'"></label><button class="primary-btn" id="runReports">تحديث التقارير</button></div><button class="secondary-btn" id="exportReports">تصدير CSV</button></div><div id="reportsContent"><div class="notice">جارٍ تحميل بيانات التقارير…</div></div>';}
+ if(!silent){$("#view").innerHTML='<div class="report-toolbar"><div><label>من <input type="date" id="reportFrom" value="'+savedFrom+'"></label><label>إلى <input type="date" id="reportTo" value="'+savedTo+'"></label><button class="primary-btn" id="runReports">تحديث التقارير</button></div><button class="secondary-btn" id="exportReports">تصدير Excel</button></div><div id="reportsContent"><div class="notice">جارٍ تحميل بيانات التقارير…</div></div>';}
  if(!silent)$("#runReports").onclick=()=>{const a=$("#reportFrom").value,b=$("#reportTo").value;if(!a||!b||a>b)return toast("راجع تاريخ البداية والنهاية");localStorage.setItem("20grams_reports_from",a);localStorage.setItem("20grams_reports_to",b);reportsView()};
  const cairoMidnightIso=day=>{
   const [year,month,date]=day.split("-").map(Number);
@@ -393,9 +393,15 @@ async function reportsView(silent=false){
    sheet.pageSetup={orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
    sheet.pageSetup.margins={left:0.25,right:0.25,top:0.5,bottom:0.5,header:0.2,footer:0.2};
    const buffer=await workbook.xlsx.writeBuffer();
-   const blob=new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="TIBA-Orders-Report-"+savedFrom+"-to-"+savedTo+".xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-   toast("تم تجهيز تقرير Excel المنسق");
+   const bytes=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer);
+   if(bytes.length<4||bytes[0]!==0x50||bytes[1]!==0x4b)throw new Error("ملف Excel الناتج غير مكتمل");
+   const mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+   const blob=new Blob([bytes],{type:mime});
+   const url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download="TIBA-Orders-Report-"+savedFrom+"-to-"+savedTo+".xlsx";a.type=mime;a.style.display="none";
+   document.body.appendChild(a);a.click();
+   setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);
+   toast("تم تجهيز ملف Excel بنجاح");
   }catch(error){console.error("Excel export failed",error);toast("تعذر إنشاء ملف Excel: "+(error?.message||"خطأ غير معروف"))}
   finally{button.disabled=false;button.textContent="تصدير Excel"}
  };
