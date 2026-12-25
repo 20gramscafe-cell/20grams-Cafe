@@ -130,12 +130,10 @@ function renderProducts(){
  $("#products").innerHTML=list.length?list.map(function(p){
   const image=imgUrl(p).replace(/'/g,"%27");
   const discounted=p.discount_price!==null&&p.discount_price!==undefined&&Number(p.discount_price)<Number(p.price);
-  const fixedDiscountNames=["كعك","بسكوت","بيتي فور","غريبة","كوكيز"];
-  const showDiscountBadge=fixedDiscountNames.some(function(name){return String(p.name||"").trim().includes(name)});
   const shownPrice=discounted?Number(p.discount_price):Number(p.price);
   return `
    <article class="product">
-    <div class="product-img ${showDiscountBadge?"has-discount-badge":""}" data-open-product="${p.id}" role="button" tabindex="0" aria-label="عرض تفاصيل ${esc(p.name)}" style="background-image:url('${image}')">${showDiscountBadge?'<span class="discount-badge">خصم 10%</span>':""}</div>
+    <div class="product-img" data-open-product="${p.id}" role="button" tabindex="0" aria-label="عرض تفاصيل ${esc(p.name)}" style="background-image:url('${image}')"></div>
     <div class="product-body">
      <h3 data-open-product="${p.id}" class="product-title-link">${esc(p.name)}</h3>
      <p>${esc(p.description||"اختيار فاخر من TIBA.")}</p>
