@@ -411,3 +411,42 @@ body{background:radial-gradient(ellipse at 80% 0,rgba(244,220,207,.55),transpare
 .report-chart-legend{color:#60483f!important}
 .report-chart-legend b{color:#8c766d!important}
 @media(max-width:850px){.sidebar{background:rgba(255,255,255,.97)!important;border-top-color:#eadbd2!important}}
+
+
+/* TIBA admin background: stronger peach-orange blend, consistent on desktop and mobile */
+html,body{
+  min-height:100%;
+  background-color:#ffe4d2!important;
+  color:#4d3933!important;
+}
+body{
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse at 8% 12%,rgba(255,177,128,.58) 0%,rgba(255,177,128,0) 38%),
+    radial-gradient(ellipse at 92% 82%,rgba(255,190,148,.52) 0%,rgba(255,190,148,0) 42%),
+    linear-gradient(128deg,#ffd9bf 0%,#ffe6d5 34%,#fff0e5 68%,#ffdfc9 100%)!important;
+  background-attachment:fixed!important;
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
+}
+#appView,.app,.dashboard{background:transparent!important}
+.login-view{
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(255,166,112,.58),transparent 42%),
+    radial-gradient(ellipse at 88% 82%,rgba(255,190,148,.48),transparent 44%),
+    linear-gradient(128deg,#ffd9bf 0%,#ffe6d5 48%,#fff0e5 100%)!important;
+}
+@media(max-width:850px){
+  html,body{background-color:#ffe4d2!important}
+  body{
+    background-image:
+      radial-gradient(ellipse at 0% 0%,rgba(255,177,128,.55),transparent 45%),
+      linear-gradient(150deg,#ffd9bf 0%,#ffe7d7 52%,#fff0e5 100%)!important;
+    background-attachment:scroll!important;
+  }
+  .login-view{
+    background:
+      radial-gradient(ellipse at 0% 0%,rgba(255,166,112,.55),transparent 48%),
+      linear-gradient(150deg,#ffd9bf 0%,#ffe7d7 55%,#fff0e5 100%)!important;
+  }
+}
