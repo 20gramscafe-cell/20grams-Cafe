@@ -114,13 +114,19 @@ async function init(){
  if(menuResult.error){console.error("TIBA data loading failures:",[menuResult]);toast("تعذر تحميل المنيو بالكامل؛ حاول تحديث الصفحة.");}
 }
 function renderCategories(){
+ const offersKey="__tiba_offers__";
+ const visibleCategories=state.categories.filter(function(c){return !["العروض والباقات","العروض"].includes(String(c.name||"").trim())});
  let html='<button class="chip '+(!state.category?"active":"")+'" data-cat="">الكل</button>';
- html+=state.categories.map(function(c){return '<button class="chip '+(state.category===c.id?"active":"")+'" data-cat="'+c.id+'">'+esc(c.icon||"•")+" "+esc(c.name)+"</button>"}).join("");
+ html+=visibleCategories.map(function(c){return '<button class="chip '+(state.category===c.id?"active":"")+'" data-cat="'+c.id+'">'+esc(c.icon||"•")+" "+esc(c.name)+"</button>"}).join("");
+ html+='<button class="chip '+(state.category===offersKey?"active":"")+'" data-cat="'+offersKey+'">🏷️ العروض والباقات</button>';
  $("#categories").innerHTML=html;
  document.querySelectorAll("[data-cat]").forEach(function(b){b.onclick=function(){state.category=b.dataset.cat||null;renderCategories();renderProducts()}});
 }
 function renderProducts(){
- const list=state.products.filter(function(p){return !state.category||p.category_id===state.category});
+ const offersKey="__tiba_offers__";
+ const fixedOfferNames=["كعك","بسكوت","بتي فور","بيتي فور","غريبة","كوكيز"];
+ const isOffer=function(p){const discounted=p.discount_price!==null&&p.discount_price!==undefined&&Number(p.discount_price)<Number(p.price);const legacyOffer=fixedOfferNames.some(function(name){return String(p.name||"").trim().includes(name)});const bundle=/عرض|الطبق الشرقي/.test(String(p.name||""));return discounted||legacyOffer||bundle};
+ const list=state.products.filter(function(p){return !state.category||(state.category===offersKey?isOffer(p):p.category_id===state.category)});
  $("#products").innerHTML=list.length?list.map(function(p){
   const image=imgUrl(p).replace(/'/g,"%27");
   const discounted=p.discount_price!==null&&p.discount_price!==undefined&&Number(p.discount_price)<Number(p.price);
