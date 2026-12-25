@@ -752,7 +752,7 @@ main,.menu-section,.product-detail-page{width:100%;min-width:0}
  .menu-head-actions{width:100%;justify-content:flex-end}
  .menu-head-actions .top-actions{margin-inline-start:auto}
  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- .product-img{height:clamp(132px, thirtyvw, 210px);height:clamp(132px,38vw,210px)}
+ .product-img{height:clamp(132px,38vw,210px)}
  .product-body{padding:12px}
  .product-body p{font-size:12px;min-height:0}
  .price-row{padding-top:8px}
