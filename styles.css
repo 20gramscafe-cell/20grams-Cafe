@@ -1013,48 +1013,52 @@ body>.developer-footer .developer-contacts a{
 }
 
 
-/* Temporary TIBA New Year decoration */
+/* Temporary hanging New Year garland for TIBA */
 .new-year-decor{
  position:relative;isolation:isolate;overflow:hidden;
- display:flex;align-items:center;justify-content:center;
- min-height:112px;padding:17px 64px;margin:0;
+ min-height:138px;padding:62px 14px 15px;margin:0;
+ display:flex;align-items:flex-end;justify-content:center;
  text-align:center;color:#75483b;
- background:
-  radial-gradient(circle at 12% 20%,rgba(255,255,255,.85) 0 2px,transparent 3px),
-  radial-gradient(circle at 88% 76%,rgba(255,255,255,.8) 0 2px,transparent 3px),
-  linear-gradient(112deg,#ffe1cc 0%,#fff5e9 48%,#ffd8bf 100%);
- border-bottom:1px solid rgba(186,117,79,.22);
- box-shadow:0 8px 22px rgba(139,83,55,.08);
+ background:linear-gradient(180deg,#ffe9d9 0%,#fff4eb 75%,#ffede2 100%);
+ border-bottom:1px solid rgba(186,117,79,.2);
+ box-shadow:0 7px 20px rgba(139,83,55,.07);
 }
-.new-year-decor:before,.new-year-decor:after{
- content:"";position:absolute;top:-27px;width:170px;height:76px;
- border:2px solid rgba(191,135,72,.48);border-top:0;border-radius:0 0 50% 50%;
- pointer-events:none;
+.ny-garland{position:absolute;inset:0 0 auto;height:100px;pointer-events:none}
+.ny-cord{
+ position:absolute;left:-3%;right:-3%;top:-47px;height:105px;
+ border-bottom:2px solid #bd8b55;border-radius:0 0 50% 50%;
+ filter:drop-shadow(0 2px 1px rgba(130,82,48,.13));
 }
-.new-year-decor:before{left:7%}.new-year-decor:after{right:7%}
-.ny-message{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ny-hang{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;gap:0;transform-origin:top center}
+.ny-hang:before{content:"";width:1.5px;height:clamp(25px,5vw,48px);background:linear-gradient(#b98a56,#d9b477)}
+.ny-hang-1{left:8%;top:8px}.ny-hang-2{left:20%;top:0}.ny-hang-3{left:33%;top:12px}
+.ny-hang-4{left:46%;top:2px}.ny-hang-5{left:60%;top:10px}.ny-hang-6{left:72%;top:0}
+.ny-hang-7{left:84%;top:10px}.ny-hang-8{left:94%;top:2px}
+.ny-star{font-style:normal;color:#c18b45;font-size:19px;line-height:1;text-shadow:0 2px 7px rgba(193,139,69,.2)}
+.ny-bauble{display:block;width:17px;height:17px;border-radius:50%;position:relative;box-shadow:inset -3px -3px 5px rgba(90,45,28,.12),0 3px 7px rgba(120,75,48,.12)}
+.ny-bauble:before{content:"";position:absolute;width:6px;height:4px;border:1px solid #b98a56;border-bottom:0;left:5px;top:-4px;border-radius:3px 3px 0 0}
+.bauble-gold{background:radial-gradient(circle at 32% 28%,#fff0b8,#d8a64e 65%,#b77b34)}
+.bauble-rose{background:radial-gradient(circle at 32% 28%,#ffe2d8,#d88f83 68%,#b96b65)}
+.bauble-peach{background:radial-gradient(circle at 32% 28%,#fff0df,#e9b18a 68%,#c98964)}
+.ny-gift{font-style:normal;font-size:25px;line-height:1;filter:drop-shadow(0 3px 3px rgba(112,69,45,.14))}
+.ny-message{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1px}
 .ny-kicker{font-family:"Playfair Display",serif;font-size:9px;font-weight:800;letter-spacing:3px;color:#b67b45}
-.ny-message strong{font-size:clamp(19px,3vw,27px);font-weight:900;line-height:1.45;color:#78483c;text-shadow:0 1px rgba(255,255,255,.8)}
-.ny-message small{font-size:12px;color:#a66b57;font-weight:700}
-.ny-spark,.ny-side-ornament{position:absolute;color:#c38b45;pointer-events:none;text-shadow:0 2px 9px rgba(194,139,69,.2)}
-.ny-spark-one{top:17px;left:22%;font-size:23px}.ny-spark-two{bottom:12px;left:12%;font-size:19px;color:#d58c75}
-.ny-spark-three{top:16px;right:22%;font-size:20px;color:#d58c75}
-.ny-side-ornament{right:8%;top:36px;font-size:28px;color:#d69a63}
-.ny-side-left{left:8%;right:auto;color:#c78d55}
+.ny-message strong{font-size:clamp(18px,2.7vw,25px);font-weight:900;line-height:1.4;color:#78483c;text-shadow:0 1px rgba(255,255,255,.8)}
+.ny-message small{font-size:11px;color:#a66b57;font-weight:700}
 @media(max-width:600px){
- .new-year-decor{min-height:94px;padding:14px 38px}
- .new-year-decor:before,.new-year-decor:after{width:100px;height:54px;top:-21px}
- .new-year-decor:before{left:2%}.new-year-decor:after{right:2%}
- .ny-message strong{font-size:19px}
- .ny-message small{font-size:11px}
- .ny-side-ornament{font-size:20px;right:4%;top:35px}
- .ny-side-left{left:4%;right:auto}
- .ny-spark-one{left:17%;top:9px;font-size:17px}
- .ny-spark-two{left:12%;bottom:8px;font-size:15px}
- .ny-spark-three{right:17%;top:9px;font-size:16px}
+ .new-year-decor{min-height:119px;padding:54px 8px 12px}
+ .ny-garland{height:85px}
+ .ny-cord{top:-42px;height:90px}
+ .ny-hang:before{height:clamp(20px,6vw,34px)}
+ .ny-star{font-size:15px}
+ .ny-bauble{width:14px;height:14px}
+ .ny-gift{font-size:20px}
+ .ny-message strong{font-size:17px}
+ .ny-message small{font-size:10px}
+ .ny-kicker{font-size:8px}
 }
 @media(prefers-reduced-motion:no-preference){
- .ny-spark{animation:nyTwinkle 2.8s ease-in-out infinite alternate}
- .ny-spark-two{animation-delay:.8s}.ny-spark-three{animation-delay:1.3s}
+ .ny-hang:nth-of-type(odd){animation:nyHang 3.5s ease-in-out infinite alternate}
+ .ny-hang:nth-of-type(even){animation:nyHang 4.1s ease-in-out infinite alternate-reverse}
 }
-@keyframes nyTwinkle{from{opacity:.48;transform:scale(.86) rotate(-8deg)}to{opacity:1;transform:scale(1.12) rotate(8deg)}}
+@keyframes nyHang{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
