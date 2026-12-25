@@ -191,6 +191,7 @@ function updateCart(){
     <div class="qty">${i.mods.length?"<b>1</b>":"<button data-minus=\""+i.key+"\">−</button><b>"+i.qty+"</b><button data-plus=\""+i.key+"\">+</button>"}<button data-remove="${i.key}" style="margin-right:auto;color:#e88989">حذف</button></div>
    </div>`;
  }).join(""):'<div class="empty">السلة فارغة.<br>اختار حاجة تحبها من المنيو ☕</div>';
+ updateSendOrderButton();
  document.querySelectorAll("[data-minus]").forEach(function(b){b.onclick=function(){changeQty(b.dataset.minus,-1)}});
  document.querySelectorAll("[data-plus]").forEach(function(b){b.onclick=function(){changeQty(b.dataset.plus,1)}});
  document.querySelectorAll("[data-remove]").forEach(function(b){b.onclick=function(){state.cart=state.cart.filter(function(x){return x.key!==b.dataset.remove});updateCart()}});
@@ -217,8 +218,18 @@ function initializePickupFields(){
  time.value=pad(next.getHours())+":"+pad(next.getMinutes());
  time.min=nextDate===today?pad(now.getHours())+":"+pad(now.getMinutes()):"00:00";
  date.onchange=()=>{time.min=date.value===today?pad(new Date().getHours())+":"+pad(new Date().getMinutes()):"00:00"};
- mode.onchange=()=>{const scheduled=mode.value==="scheduled";wrap.classList.toggle("hidden",!scheduled);date.required=scheduled;time.required=scheduled};
+ mode.onchange=()=>{const scheduled=mode.value==="scheduled";wrap.classList.toggle("hidden",!scheduled);date.required=scheduled;time.required=scheduled;updateSendOrderButton()};
+ [mode,date,time,$("#customerName"),$("#customerPhone")].filter(Boolean).forEach(el=>{el.addEventListener("input",updateSendOrderButton);el.addEventListener("change",updateSendOrderButton)});
  mode.onchange();
+}
+function updateSendOrderButton(){
+ const btn=$("#sendOrder");if(!btn)return;
+ const name=($("#customerName")?.value||"").trim();
+ const phone=normalizeEgyptianPhone($("#customerPhone")?.value||"");
+ let pickupValid=true;
+ if($("#pickupMode")?.value==="scheduled"){try{selectedPickupAt()}catch(e){pickupValid=false}}
+ const valid=state.cart.length>0&&name.length>0&&!!phone&&pickupValid;
+ if(!btn.dataset.sending){btn.disabled=!valid;btn.classList.toggle("order-ready",valid)}
 }
 function selectedPickupAt(){
  if($("#pickupMode")?.value!=="scheduled")return null;
@@ -267,9 +278,9 @@ async function sendOrder(){
  const customerPhone=normalizeEgyptianPhone(rawPhone);
  if(!rawPhone)return toast("رقم التليفون المصري مطلوب");
  if(!customerPhone)return toast("اكتب رقم موبايل مصري صحيح: 01xxxxxxxxx");
- const btn=$("#sendOrder");btn.disabled=true;btn.textContent="جاري إرسال الطلب…";
+ const btn=$("#sendOrder");btn.dataset.sending="1";btn.disabled=true;btn.classList.remove("order-ready");btn.textContent="جاري إرسال الطلب…";
 
- let pickupAt;try{pickupAt=selectedPickupAt()}catch(error){btn.disabled=false;btn.textContent="إرسال الطلب →";return toast(error.message)}
+ let pickupAt;try{pickupAt=selectedPickupAt()}catch(error){btn.disabled=false;delete btn.dataset.sending;btn.textContent="إرسال الطلب →";updateSendOrderButton();return toast(error.message)}
  const payload={
   action:"create_order",
   pickup_at:pickupAt,
@@ -296,7 +307,7 @@ async function sendOrder(){
  saveTrackingToken(created.data.tracking_token,created.data.order.order_number);
  $("#successModal").classList.remove("hidden");
  state.cart=[];$("#orderNote").value="";$("#customerName").value="";$("#customerPhone").value="";
- updateCart();btn.disabled=false;btn.textContent="إرسال الطلب →";
+ updateCart();btn.disabled=false;delete btn.dataset.sending;btn.textContent="إرسال الطلب →";updateSendOrderButton();
  await refreshCustomerOrder();
  if(state.trackingTimer)clearInterval(state.trackingTimer);
  state.trackingTimer=setInterval(refreshCustomerOrder,4000);

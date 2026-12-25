@@ -836,3 +836,8 @@ body>.developer-footer .developer-contacts a{
 .tracked-order .tracking-timeline{margin:10px 0}
 .tracked-meta span{min-width:0}
 @media(max-width:540px){.pickup-schedule{grid-template-columns:1fr}.tracking-timeline{gap:2px;padding:10px 5px}.tracking-step small{font-size:8px}.tracking-step:not(:last-child):after{right:calc(50% + 14px);width:calc(100% - 22px)}.tracking-dot{width:24px;height:24px;font-size:10px}}
+
+/* Scheduled pickup fields stay hidden unless a later time is selected */
+.pickup-schedule.hidden{display:none!important}
+#sendOrder:disabled{background:linear-gradient(120deg,#51483f,#39312b)!important;color:#b8aca1!important;box-shadow:none!important;opacity:.72;cursor:not-allowed}
+#sendOrder.order-ready:not(:disabled){background:linear-gradient(120deg,#f2d18f,#bd8840)!important;color:#211608!important;opacity:1;cursor:pointer}
