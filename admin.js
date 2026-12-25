@@ -215,7 +215,7 @@ async function enter(){
 const adminViewCache=new Map();
 const ADMIN_VIEW_CACHE_MS=20000;
 let adminViewRequest=0;
-let reportsRefreshTimer=null,reportsRefreshBusy=false;
+let reportsRefreshTimer=null,reportsRefreshBusy=false,reportsDataSignature=null;
 async function renderView(force=false){
  const requestId=++adminViewRequest,target=currentView,t={orders:"الطلبات",reports:"التقارير",products:"المنتجات",categories:"الأقسام",settings:"الإعدادات"};
  $("#viewTitle").textContent=t[target]||"الإدارة";
@@ -273,16 +273,16 @@ async function orders(){
  document.querySelectorAll("[data-eta-minutes]").forEach(input=>{const order=rows.find(x=>x.id===input.dataset.etaMinutes);if(order?.estimated_ready_at){const remaining=Math.ceil((new Date(order.estimated_ready_at)-Date.now())/60000);input.value=remaining>0?String(remaining):""}});document.querySelectorAll("[data-eta-save]").forEach(button=>button.onclick=async()=>{const input=document.querySelector('[data-eta-minutes="'+button.dataset.etaSave+'"]');const raw=String(input?.value||"").trim();let iso=null;if(raw!==""){const minutes=Number(raw);if(!Number.isInteger(minutes)||minutes<1||minutes>1440){toast("اكتب عدد دقائق صحيح من 1 إلى 1440");return}iso=new Date(Date.now()+minutes*60000).toISOString()}button.disabled=true;const rr=await db.from("orders").update({estimated_ready_at:iso,updated_at:new Date().toISOString()}).eq("id",button.dataset.etaSave);button.disabled=false;if(rr.error)toast("تعذر حفظ الوقت: "+rr.error.message);else{toast(iso?"تم ضبط العداد التنازلي للطلب":"تم إلغاء الوقت التقديري");orders()}});
 }
 
-async function reportsView(){
- invalidateAdminView("reports");
+async function reportsView(silent=false){
+ if(!silent){invalidateAdminView("reports");reportsDataSignature=null;}
  const now=new Date();
  const cairoParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
  const defaultFrom=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()-29*86400000));
  const savedFrom=localStorage.getItem("20grams_reports_from")||defaultFrom;
  const savedTo=localStorage.getItem("20grams_reports_to")||cairoParts;
  const dateKey=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
- $("#view").innerHTML='<div class="report-toolbar"><div><label>من <input type="date" id="reportFrom" value="'+savedFrom+'"></label><label>إلى <input type="date" id="reportTo" value="'+savedTo+'"></label><button class="primary-btn" id="runReports">تحديث التقارير</button></div><button class="secondary-btn" id="exportReports">تصدير CSV</button></div><div id="reportsContent"><div class="notice">جارٍ تحميل بيانات التقارير…</div></div>';
- $("#runReports").onclick=()=>{const a=$("#reportFrom").value,b=$("#reportTo").value;if(!a||!b||a>b)return toast("راجع تاريخ البداية والنهاية");localStorage.setItem("20grams_reports_from",a);localStorage.setItem("20grams_reports_to",b);reportsView()};
+ if(!silent){$("#view").innerHTML='<div class="report-toolbar"><div><label>من <input type="date" id="reportFrom" value="'+savedFrom+'"></label><label>إلى <input type="date" id="reportTo" value="'+savedTo+'"></label><button class="primary-btn" id="runReports">تحديث التقارير</button></div><button class="secondary-btn" id="exportReports">تصدير CSV</button></div><div id="reportsContent"><div class="notice">جارٍ تحميل بيانات التقارير…</div></div>';}
+ if(!silent)$("#runReports").onclick=()=>{const a=$("#reportFrom").value,b=$("#reportTo").value;if(!a||!b||a>b)return toast("راجع تاريخ البداية والنهاية");localStorage.setItem("20grams_reports_from",a);localStorage.setItem("20grams_reports_to",b);reportsView()};
  const cairoMidnightIso=day=>{
   const [year,month,date]=day.split("-").map(Number);
   const utc=Date.UTC(year,month-1,date);
@@ -297,8 +297,8 @@ async function reportsView(){
   db.from("orders").select("id,order_number,status,total,created_at,customer_name").gte("created_at",cairoMidnightIso(savedFrom)).lt("created_at",cairoMidnightIso(reportEndDay)).order("created_at",{ascending:true}).limit(5000),
   db.rpc("get_customer_order_frequency")
  ]);
- if(result.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل بيانات التقارير: '+(result.error.message||"")+'</div>';return}
- if(customerResult.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تقرير العملاء: '+customerResult.error.message+'</div>';return}
+ if(result.error){if(!silent)$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل بيانات التقارير: '+(result.error.message||"")+'</div>';else console.warn("Silent report refresh failed",result.error);return}
+ if(customerResult.error){if(!silent)$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تقرير العملاء: '+customerResult.error.message+'</div>';else console.warn("Silent customer report refresh failed",customerResult.error);return}
  const all=result.data||[];
  const customerRows=(customerResult.data||[]).map(c=>({name:c.customer_name||"—",phone:c.customer_phone,count:Number(c.order_count||0)}));
  const rows=all.filter(o=>{const d=dateKey(o.created_at);return d>=savedFrom&&d<=savedTo});
@@ -313,7 +313,7 @@ async function reportsView(){
  let topProducts=[];
  if(ids.length){
   const itemResult=await db.from("order_items").select("order_id,product_name,quantity,line_total").in("order_id",ids);
-  if(itemResult.error){$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تفاصيل المنتجات للتقرير: '+itemResult.error.message+'</div>';return}
+  if(itemResult.error){if(!silent)$("#reportsContent").innerHTML='<div class="notice">تعذر تحميل تفاصيل المنتجات للتقرير: '+itemResult.error.message+'</div>';else console.warn("Silent product report refresh failed",itemResult.error);return}
   const completedIds=new Set(completed.map(o=>String(o.id))),totals=new Map();
   (itemResult.data||[]).forEach(item=>{if(!completedIds.has(String(item.order_id)))return;const name=item.product_name||"منتج";if(!totals.has(name))totals.set(name,{name,quantity:0,revenue:0});const p=totals.get(name);p.quantity+=Number(item.quantity||0);p.revenue+=Number(item.line_total||0)});
   topProducts=Array.from(totals.values()).sort((a,b)=>b.quantity-a.quantity).slice(0,5);
@@ -339,6 +339,9 @@ async function reportsView(){
  const revenueChart=chartDays.length?'<div class="report-chart-legend"><span><i></i> المبيعات المكتملة بالجنيه</span><b>الأرقام فوق النقاط توضح قيمة مبيعات كل يوم</b></div><div class="report-line-wrap"><svg class="report-line-chart" viewBox="0 0 '+chartWidth+' '+chartHeight+'" role="img" aria-label="الرسم البياني للمبيعات اليومية بالجنيه"><defs><linearGradient id="salesAreaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#42c7d9" stop-opacity=".28"/><stop offset="100%" stop-color="#42c7d9" stop-opacity=".015"/></linearGradient></defs><g>'+grid+'</g><polygon points="'+areaPoints+'" fill="url(#salesAreaGradient)"/><polyline points="'+coords+'" fill="none" stroke="#42c7d9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg></div>':'<div class="empty">لا توجد بيانات في الفترة المحددة.</div>';
  const maxStatus=Math.max(1,...statuses.map(x=>x.count));
  const statusBars=statuses.map(x=>'<div class="report-status-row"><span>'+x.name+'</span><div><i style="width:'+(x.count/maxStatus*100)+'%"></i></div><b>'+x.count+'</b></div>').join("");
+ const nextReportsSignature=JSON.stringify({rows:rows.map(o=>[o.id,o.status,o.total,o.created_at]),customers:customerRows,products:topProducts});
+ if(silent&&nextReportsSignature===reportsDataSignature)return;
+ reportsDataSignature=nextReportsSignature;
  const productRows=topProducts.length?topProducts.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+String(p.name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</td><td>'+p.quantity+'</td><td>'+money(p.revenue)+'</td></tr>').join(""):'<tr><td colspan="4">لا توجد مبيعات مكتملة للمنتجات في هذه الفترة.</td></tr>';
  $("#reportsContent").innerHTML='<div class="stats report-stats"><div class="stat"><small>إجمالي المبيعات المكتملة</small><b>'+money(revenue)+'</b></div><div class="stat"><small>الطلبات المكتملة</small><b>'+completed.length+'</b></div><div class="stat"><small>متوسط قيمة الطلب المكتمل</small><b>'+money(avg)+'</b></div><div class="stat"><small>كل الطلبات خلال الفترة</small><b>'+rows.length+'</b></div></div><div class="report-grid"><section class="form-card report-card"><h3>📈 المبيعات اليومية</h3><p>يُحتسب الإيراد من الطلبات المكتملة فقط.</p>'+revenueChart+'</section><section class="form-card report-card"><h3>حالات الطلبات</h3><div class="report-status-list">'+statusBars+'</div></section></div><section class="form-card report-card customer-frequency-card"><h3>👥 تقرير تكرار العملاء</h3><p>عدد مرات الطلب لكل رقم هاتف من إجمالي الطلبات المسجلة.</p><input id="customerReportSearch" class="customer-report-search" type="search" placeholder="ابحث باسم العميل أو رقم الهاتف..." autocomplete="off"><div class="table-wrap"><table class="data-table"><thead><tr><th>اسم العميل</th><th>رقم الهاتف</th><th>عدد الطلبات</th></tr></thead><tbody id="customerReportRows">'+(customerRows.length?customerRows.map(c=>'<tr><td>'+String(c.name).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</td><td dir="ltr" style="text-align:right">'+String(c.phone).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</td><td><strong>'+c.count+'</strong></td></tr>').join(""):'<tr><td colspan="3">لا توجد بيانات عملاء بأرقام هواتف.</td></tr>')+'</tbody></table></div><small id="customerReportCount" class="report-customer-count">عدد العملاء: '+customerRows.length+'</small></section><section class="form-card report-card"><h3>🏆 أكثر المنتجات مبيعًا</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>قيمة المبيعات</th></tr></thead><tbody>'+productRows+'</tbody></table></div></section><div class="notice report-footnote">التقارير تعتمد على الطلبات المسجلة في قاعدة البيانات خلال الفترة المختارة. المبيعات تشمل الطلبات التي حالتها «مكتمل» فقط، ولا تشمل الملغاة أو غير المكتملة.</div>';
  const customerSearch=$("#customerReportSearch");
@@ -348,7 +351,7 @@ async function reportsView(){
   if(currentView!=="reports"||reportsRefreshBusy)return;
   reportsRefreshBusy=true;
   const searchValue=$("#customerReportSearch")?.value||"";
-  try{await reportsView();const search=$("#customerReportSearch");if(search){search.value=searchValue;search.dispatchEvent(new Event("input"))}}
+  try{await reportsView(true);const search=$("#customerReportSearch");if(search){search.value=searchValue;search.dispatchEvent(new Event("input"))}}
   catch(error){console.warn("Automatic report refresh failed",error)}
   finally{reportsRefreshBusy=false}
  },15000);
