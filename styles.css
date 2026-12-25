@@ -780,3 +780,38 @@ main,.menu-section,.product-detail-page{width:100%;min-width:0}
  .modal-card,.success-card,.orders-card{max-height:calc(100dvh - 16px)}
  .drawer{height:100dvh}
 }
+
+
+/* TIBA developer credit — final responsive layout override */
+body>.developer-footer{
+ position:relative!important;inset:auto!important;transform:none!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:min(520px,calc(100% - 32px))!important;max-width:520px!important;min-width:0!important;
+ margin:28px auto 22px!important;margin-inline:auto!important;
+ padding:clamp(14px,2.5vw,20px)!important;gap:7px!important;
+ box-sizing:border-box!important;overflow:hidden!important;text-align:center!important;
+}
+body>.developer-footer>*{max-width:100%;min-width:0}
+body>.developer-footer strong{font-size:clamp(14px,2vw,16px)!important;line-height:1.45!important;overflow-wrap:anywhere!important}
+body>.developer-footer .developer-copy{font-size:clamp(10px,1.5vw,11px)!important;line-height:1.5!important}
+body>.developer-footer .developer-contacts{
+ display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;
+ gap:8px!important;width:100%!important;max-width:100%!important;margin:5px 0 0!important;
+}
+body>.developer-footer .developer-contacts a{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:1 1 145px!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;padding:8px 10px!important;white-space:normal!important;
+ overflow-wrap:anywhere!important;word-break:break-word!important;font-size:clamp(10px,1.6vw,12px)!important;
+}
+@media(max-width:480px){
+ body>.developer-footer{width:calc(100% - 24px)!important;margin:22px auto 16px!important;padding:13px 10px!important}
+ body>.developer-footer .developer-contacts{gap:7px!important}
+ body>.developer-footer .developer-contacts a{flex:1 1 125px!important}
+}
+@media(max-width:360px){
+ body>.developer-footer{width:calc(100% - 20px)!important;padding:12px 9px!important}
+ body>.developer-footer .developer-kicker{font-size:8px!important;letter-spacing:1px!important}
+ body>.developer-footer .developer-contacts{flex-direction:column!important;align-items:stretch!important}
+ body>.developer-footer .developer-contacts a{width:100%!important;flex:1 1 auto!important}
+}
