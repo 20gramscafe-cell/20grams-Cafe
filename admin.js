@@ -98,7 +98,7 @@ function startOrderMonitor(){
  if(orderMonitorTimer)clearInterval(orderMonitorTimer);
  orderMonitorBusy=false;
  checkForNewOrders(true);
- orderMonitorTimer=setInterval(()=>checkForNewOrders(false),3000);
+ orderMonitorTimer=setInterval(()=>checkForNewOrders(false),1000);
 }
 
 
