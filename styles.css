@@ -964,3 +964,50 @@ body>.developer-footer .developer-contacts a{
     transform:none!important;
   }
 }
+
+
+/* Final layout: keep quantity controls and delete button on one line on every screen. */
+.cart-item-actions{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  direction:rtl!important;
+}
+.cart-item-actions .qty{
+  grid-row:auto!important;
+  order:0!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:calc(100% - 112px)!important;
+}
+.cart-item-actions .cart-item-remove{
+  grid-row:auto!important;
+  order:1!important;
+  display:inline-flex!important;
+  flex:0 0 104px!important;
+  width:104px!important;
+  min-width:104px!important;
+  max-width:104px!important;
+  height:40px!important;
+  min-height:40px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  box-sizing:border-box!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+}
+@media(max-width:600px){
+  .cart-item-actions{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important}
+  .cart-item-actions .qty{flex:0 1 auto!important;max-width:calc(100% - 108px)!important}
+  .cart-item-actions .cart-item-remove{flex:0 0 104px!important;width:104px!important;min-width:104px!important;max-width:104px!important;height:40px!important;font-size:12px!important}
+}
